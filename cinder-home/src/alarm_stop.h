@@ -125,18 +125,21 @@ static void alarm_tick() {
 
 static void dsd_native_tick(long long now) {
     static long long next_ms = 0;
-    static int sent = -1;   // -1 nothing sent this boot
+    static CinderDsdNative dsd;   // what to send, and why "off" is not always 2: dsd_native.h
     if (now < next_ms) return;
     next_ms = now + 2000;
     const int want = cinder_get_dsd_native() ? 1 : 0;
-    if (want == sent || (sent < 0 && !want)) return;
-    const int a = sound_service_setting(want ? "builtin_dsd_process_mode=1" : "builtin_dsd_process_mode=2");
+    if (!dsd.due(want)) return;
+    if (dsd.ask_start()) dsd.start = sound_service_number("builtin_dsd_process_mode");
+    char kv[48];
+    std::snprintf(kv, sizeof kv, "builtin_dsd_process_mode=%d", dsd.mode(want));
+    const int a = sound_service_setting(kv);
     const int b = sound_service_setting(want ? "se_hp_dsd_native_enabled=1" : "se_hp_dsd_native_enabled=0");
-    char m[160];
-    std::snprintf(m, sizeof m, "sound: DSD %s on the headphone jack (settings rc %d %d)",
-                  want ? "native" : "converted to PCM", a, b);
+    char m[192];
+    std::snprintf(m, sizeof m, "sound: DSD %s on the headphone jack (settings rc %d %d; mode %d, %d at start)",
+                  want ? "native" : "converted to PCM", a, b, dsd.mode(want), dsd.start);
     clog_(m);
-    if (a == 0 && b == 0) sent = want;   // otherwise the service is not up yet: again in 2 s
+    if (a == 0 && b == 0) dsd.sent = want;   // otherwise the service is not up yet: again in 2 s
 }
 
 static void sd_watch_tick(long long now) {
