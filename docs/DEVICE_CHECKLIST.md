@@ -1780,11 +1780,11 @@ Only a player can show these. Have a theme with `type.font = serif` in `cinder_t
 | 76.12 | A likes import, good and damaged | Put a likes import with one row that has no tab on the drive, restart; then the whole list with one song less | Damaged: likes unchanged, the file still there, the log says why. Good: one like less, the file renamed `.done`; like a song and restart: it is still liked | **Pass** 12-27: 193 likes, the damaged file refused and left, "a row is damaged" in the log; the good one made 192 and was renamed. The like after it is tested on the PC |
 | 76.13 | Shortcuts past the front page | Library layout Front page: open Folders by the swipe on Now Playing, and a list pinned to the Shelf. Then leave the Library from inside a genre and come back | Folders and the list open, not the front page; coming back opens the front page | **Pass** 12-27 for Folders by the swipe, All albums and Liked from the Shelf, Back from each, and a genre left. The back arrow in Folders opened the list picker; fixed the same evening |
 
-## ZX300 port (this fork) — nothing here has run on a player
+## ZX300 port (this fork) — Cinder has not run on a ZX300
 
 Kept apart from the numbered sections, which are upstream's.
 
 | # | What | How | Expect | Result |
 |---|---|---|---|---|
-| Z.1 | What the player calls itself | Read-only, over adb: `getprop ro.model.number; getprop ro.product.board`, and the same two lines in `/system/build.prop` | `NW-ZX300Series`, with `BBDMP3_linux` (stock) or `BBDMP2_linux` (Walkman One). Both are inferred from the ZX300A; any other value makes the installer refuse | |
+| Z.1 | What the player calls itself | Read-only, over adb: `getprop ro.model.number; getprop ro.product.board`, and the same two lines in `/system/build.prop` | `NW-ZX300Series`, with `BBDMP3_linux` (stock) or `BBDMP2_linux` (Walkman One). Any other value makes the installer refuse | **Pass on Walkman One** 2026-12-28, one 64 GB ZX300: `NW-ZX300Series`, `BBDMP2_linux`, kernel configured for `BBDMP3_linux`, partitions 2 to 28 laid out as on the A50. A stock ZX300 has not been read |
 | Z.2 | The first install leaves the boot partition alone | After a full backup, with a package built from this fork: compare `mmcblk0p8` before and after | Identical. The log says `model: zx300`, names every option it skipped and `volume curve: region`; `/system/vendor/cinder/bin` has no `cinder-kernel.sh` and no `cinder-bootimg` | |

@@ -4,8 +4,8 @@
 # Walkman One gives the A30, A40 and A50 the same package key, so this property is what keeps an
 # A50-only part (the kernel, llusbdac) off an A30 and refuses the rest. The A50 and A36 lines below
 # are copied from real files: stock A50 1.02's /system/build.prop and the NW-A36 survey (#68). The
-# ZX300 lines are NOT: they are put together from musicOS's notes on the 16 GB ZX300A, until a
-# ZX300 is surveyed. Also runs the `zx300-options` fence, which decides what a ZX300 leaves out.
+# Walkman One ZX300 line is what a 64 GB ZX300 read on 2026-12-28; the stock one is put together from
+# musicOS's notes on the ZX300A. Also runs the `zx300-options` fence, which decides what a ZX300 leaves out.
 set -u
 SP="$(mktemp -d /tmp/cinder_model_test.XXXXXX)"
 trap 'rm -rf "$SP"' EXIT

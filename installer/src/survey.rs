@@ -293,7 +293,7 @@ pub fn fit(f: &BTreeMap<String, String>) -> Vec<Row> {
     // install_cinderhome.sh reads the same property through cinder-model.sh.
     let model = get("model_number");
     let a30 = model == "NW-A30Series";
-    // Named by musicOS for the ZX300A; not read off a ZX300 yet. The installer also wants its board.
+    // Read off a 64 GB ZX300 on Walkman One, 2026-12-28. The installer also wants its board.
     let zx300 = model == "NW-ZX300Series";
     rows.push(match model {
         "NW-A50Series" => row("Model", Verdict::Pass, "an NW-A50 series player, what Cinder is built for"),
