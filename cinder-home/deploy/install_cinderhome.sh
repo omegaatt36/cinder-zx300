@@ -334,7 +334,7 @@ fi
 # the `kernel` option (its I2C layout differs: the codec sits on bus 2) and `llusbdac` (made for
 # the A50's USB setup). Anything else is refused before a single write.
 #
-# THE ZX300 (this fork; no install has run on one, DEVICE-UNVERIFIED). Its model number must come with a board name a ZX300 can
+# THE ZX300 (this fork; installed on one, with Walkman One). Its model number must come with a board name a ZX300 can
 # have. MEASURED 2026-12-28 on one 64 GB ZX300 with Walkman One: `NW-ZX300Series`, board BBDMP2, and
 # a kernel configured for BBDMP3. A stock ZX300 has not been read; BBDMP3 is what musicOS documents
 # for the stock ZX300A. Walkman One puts BBDMP2 on an A50 as well, so the board can rule a player out
