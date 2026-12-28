@@ -17,17 +17,25 @@ int main()
     check(d.due(1), "on is sent");
     check(d.ask_start(), "the starting mode is read before the first send");
 
-    d.start = 2;   // an NW-A50
-    check(d.mode(1) == 1, "A50: on is native");
-    check(d.mode(0) == 2, "A50: off converts, as before");
+    d.start = 2; d.se_start = 0;   // an NW-A50
+    check(d.mode(1) == 1 && d.se(1) == 1, "A50: on is native");
+    check(d.mode(0) == 2 && d.se(0) == 0, "A50: off converts, as before");
 
-    d.start = 1;   // a ZX300 set to native
-    check(d.mode(1) == 1, "ZX300: on is native");
+    d.start = 1; d.se_start = 1;   // a ZX300 that is native on both jacks
+    check(d.mode(1) == 1 && d.se(1) == 1, "ZX300: on is native");
     check(d.mode(0) == 1, "ZX300: off leaves the 4.4 mm jack native, as the player started");
+    check(d.se(0) == -1, "ZX300: off sends nothing for the 3.5 mm jack, which was native as well");
 
-    d.start = -1;   // the read failed
-    check(d.mode(1) == 1, "not read: on is native");
-    check(d.mode(0) == 2, "not read: off converts");
+    d.start = 1; d.se_start = 0;   // native on 4.4 mm alone
+    check(d.mode(0) == 1 && d.se(0) == 0, "4.4 mm alone: off converts on 3.5 mm again and leaves 4.4 mm");
+    d.start = 2; d.se_start = 1;   // set to convert, on a player whose 3.5 mm jack could be native
+    check(d.mode(0) == 2 && d.se(0) == -1, "set to convert: off converts, and the 3.5 mm setting is left alone");
+
+    d.start = 1; d.se_start = -1;   // the 3.5 mm answer could not be read
+    check(d.se(0) == -1, "3.5 mm not read, mode native: nothing is sent for it");
+    d.start = -1;   // nothing could be read
+    check(d.mode(1) == 1 && d.se(1) == 1, "not read: on is native");
+    check(d.mode(0) == 2 && d.se(0) == 0, "not read: off converts");
     d.start = 0;
     check(d.mode(0) == 2, "an odd value is never sent back");
 
