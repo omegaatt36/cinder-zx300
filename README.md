@@ -1,5 +1,14 @@
 # Cinder
 
+> [!WARNING]
+> **This is an unofficial port of [Cinder](https://github.com/superwilso/Cinder) to the Sony NW-ZX300.
+> It has not run on a ZX300 yet: do not install it on one.** The release and installer links below
+> are upstream's and do not support the ZX300. Report ZX300 problems here, not upstream.
+>
+> Cinder is by [superwilso](https://github.com/superwilso) and its contributors, under the
+> [PolyForm Noncommercial 1.0.0](LICENSE) licence, which this fork keeps. The rest of this page is
+> upstream's and describes the NW-A50 series.
+
 [![ci](https://github.com/superwilso/Cinder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/superwilso/Cinder/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/superwilso/Cinder?include_prereleases&sort=date&filter=v*)](https://github.com/superwilso/Cinder/releases)
 [![downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/superwilso/Cinder/badges/downloads.json)](https://github.com/superwilso/Cinder/releases)
@@ -57,7 +66,8 @@ it has run on hardware (*device-verified*). Per-feature state: [`cinder-home/STA
 |---|---|---|
 |NW-A50| Stock, Walkman One and Wampy| **Supported.** Cinder will install over the top of any combination of the three. Specific tested version are 1.02 stock and 3.02 W1. See ([Walkman One](#walkman-one)) for any quirks.
 |NW-A30 series (A35, A36, A37)| Walkman One | **Testing (pre-release).** One NW-A36 has been surveyed (#68): same chip, screen, touch, buttons and Sony software as the A50. The installer leaves out the two parts built for the A50's board (the faster kernel and the low-latency USB DAC) and adds a fix that lets the FM tuner register. Not yet run on one: please send the install log. Stock A30 firmware uses another package key, so the installer only reaches an A30 that runs Walkman One.
-|A40, ZX300, WM1A/Z, DMP-Z1| Any | **Unsupported.** The installer stops before it changes anything. Run **Survey this player** instead (read-only, see [`docs/MAP_YOUR_PLAYER.md`](docs/MAP_YOUR_PLAYER.md)) and open an issue with the result. See ([Help Wanted](#Help-Wanted)).
+|NW-ZX300 (this fork)| Stock, Walkman One | **In progress, not run on one.** The install script accepts it by model number and board, and leaves out the kernel, the low-latency USB DAC, FM, Wi-Fi and everything that goes into Sony's services or boot script. The player's own volume table stays.
+|A40, WM1A/Z, DMP-Z1| Any | **Unsupported.** The installer stops before it changes anything. Run **Survey this player** instead (read-only, see [`docs/MAP_YOUR_PLAYER.md`](docs/MAP_YOUR_PLAYER.md)) and open an issue with the result. See ([Help Wanted](#Help-Wanted)).
 
 A [device report](../../issues/new/choose) for a row marked "should work" or "not tried" helps,
 whether it works or not.
