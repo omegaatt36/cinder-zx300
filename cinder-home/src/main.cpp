@@ -69,6 +69,7 @@
 #include "db_sig.h"   // has the library database moved? (host-tested)
 #include "jack_edge.h"
 #include "dsd_native.h"  // what the native DSD switch sends (host-tested)
+#include "usb_dac_cable.h" // when a pulled cable ends USB-DAC mode (host-tested)
 #include "usb_resume_gate.h" // when to run cinder-msc usb-resume (host-tested, #52)
 #include "fmrec.h"    // FM recording: the WAV writer both radio readers share (host-tested)
 #include "zappin_policy.h"
@@ -4024,6 +4025,17 @@ void* render_driver(void*) {
                     attempts++;
                     power_action(false);
                     next_try_ms = now_ms() + POWER_RETRY_MS;   // reached only if it did not work
+                }
+            }
+            // USB-DAC ends when its cable is pulled: the switch goes back exactly as a tap sends it.
+            HK_MARK();
+            {
+                static CinderUsbDacCable cable;
+                const bool on = cinder_get_usb_dac() != 0;
+                if (cable.ended(on, on && usb_connected())) {
+                    clog_("usb-dac: cable out for 10 s -> leaving USB-DAC mode");
+                    cinder_set_usb_dac(0);
+                    carry_out(CINDER_ACT_USBDAC_LDAC);
                 }
             }
             // USB mass-storage is fully automatic — no menu dive:
