@@ -281,6 +281,7 @@ void apply_usb_dac() {
             std::snprintf(lm, sizeof lm, "usb-dac: low latency — cinder-msc llusbdac rc=%d", lr);
             clog_(lm);
             g_uac_playing = false;
+            g_uac_low_latency = lr == 0;
             g_uac_route = -1;
             llusbdac_publish();
         } else if (on) {
@@ -328,6 +329,7 @@ void apply_usb_dac() {
         // playing for the rest of the boot (audible_now): no codec standby, no early suspend, no
         // idle power-off.
         g_uac_playing = false;
+        g_uac_low_latency = false;
         int ri = cinder_audio_init("cinder");
         cinder_resume_rearm();   // ▶ hands the Up Next list back to the re-opened player
         char rm[96];
