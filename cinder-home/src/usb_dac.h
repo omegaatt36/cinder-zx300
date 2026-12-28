@@ -287,6 +287,11 @@ static void* uac_client() {
 // backstop poll below once the render path is genuinely up.
 static bool g_uac_playing = false;
 
+// llusbdac is in and plays the computer's stream to the jack itself. Held for the whole session, not
+// only while a stream runs: it keeps its PCM open between songs, and only a PCM *open* wakes the
+// codec, so a standby written in a pause would leave the next song silent.
+static bool g_uac_low_latency = false;
+
 // The host's current stream format word, as last seen by the RENDER THREAD's GetStatus poll.
 // 0 = kFormatNone = the PC is not streaming.
 //

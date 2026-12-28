@@ -2585,6 +2585,30 @@ static void s_usb_dac_unplugged_sleeps(void) {
     check(std::strncmp(power_state(), "mem", 3) == 0, "the dark player then reaches stage 1");
 }
 
+// Low latency: llusbdac plays the computer's stream itself, so Sony's player never reports one. It
+// keeps its PCM open between songs, so a standby written in a pause would never be undone.
+static int codec_standbys(void);
+static void s_usb_dac_low_latency_stays_awake(void) {
+    usb_dac_fixture();
+    cinder_harness_script("uac:freq", 0);
+    cinder_harness_script("cinder_get_usb_dac_low_latency", 1);
+    cinder_harness_run();
+    check_eq(cinder_harness_count("Uac::Start"), 0, "Sony's renderer is left out");
+    check(cinder_harness_count("system:/system/vendor/cinder/bin/cinder-msc llusbdac") >= 1, "the module was loaded");
+    check(std::strncmp(power_state(), "mem", 3) != 0, "a dark screen does not put the SoC in stage 1");
+    check_eq(codec_standbys(), 0, "nor the DAC and amp to standby under the stream");
+}
+static void s_usb_dac_low_latency_stopped_sleeps(void) {
+    usb_dac_fixture();
+    cinder_harness_script("uac:freq", 0);
+    cinder_harness_script("cinder_get_usb_dac_low_latency", 1);
+    cinder_harness_state_set_at(40000, "usb_dac", 0);
+    cinder_harness_tap_at(40100, 360, 396);
+    cinder_harness_run();
+    check(cinder_harness_count(kDacOff) >= 1, "low latency was left with the switch");
+    check(std::strncmp(power_state(), "mem", 3) == 0, "the dark player then reaches stage 1");
+}
+
 // ── a dead Sony IPC restarts Cinder, once per boot ───────────────────────────────────────────
 static void ipc_death_fixture(void) {
     healthy_device();
@@ -4133,6 +4157,8 @@ static const Scenario kScenarios[] = {
     {"rx-holds-stage1", s_rx_holds_stage1, "receiver mode keeps the SoC out of early suspend (#64)"},
     {"dac-holds-stage1", s_usb_dac_holds_stage1, "so does a computer streaming over USB-DAC"},
     {"dac-stop-sleeps", s_usb_dac_stopped_sleeps, "…and switching USB-DAC off lets the player sleep again"},
+    {"dac-lowlat-awake", s_usb_dac_low_latency_stays_awake, "low-latency USB-DAC keeps the DAC, the amp and the SoC awake"},
+    {"dac-lowlat-stop-sleeps", s_usb_dac_low_latency_stopped_sleeps, "…until it is switched off"},
     {"dac-unplug-sleeps", s_usb_dac_unplugged_sleeps, "…and so does pulling the cable without switching it off"},
     {"ipc-dead-restarts", s_ipc_dead_restarts, "a dead Sony IPC restarts Cinder once"},
     {"ipc-player-held", s_ipc_player_still_held, "a player left behind restarts the player"},

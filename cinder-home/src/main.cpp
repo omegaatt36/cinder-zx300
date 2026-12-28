@@ -2498,7 +2498,7 @@ static bool g_amb_bt_source_held = false;       // SetCurrentSource(true) is our
 //   library   g_playing is intent; the service has to agree (see the codec-standby note)
 //   receiver  a phone or PC playing through the jack
 //   radio     the tuner is powered — an analogue path, no stream of ours is open
-//   usb-dac   the host has opened a stream since DAC mode was entered
+//   usb-dac   the host has opened a stream since DAC mode was entered, or llusbdac is in
 //   ambient   a soundscape on its own, jack or Bluetooth
 // Internet radio is playing (its thread is out). Declared here for audible_now; the player is
 // with the soundscape block.
@@ -2523,7 +2523,7 @@ static Audible audible_now() {
     a.library  = g_playing && cinder_audio_is_playing() != 0;
     a.receiver = g_rx_active;
     a.radio    = g_fm_on;
-    a.usb_dac  = g_uac_playing;
+    a.usb_dac  = g_uac_playing || g_uac_low_latency;
     a.ambient  = g_amb_alive || g_amb_bt_alive;
     a.net      = g_radio_alive || g_ap_out_open;
     return a;
