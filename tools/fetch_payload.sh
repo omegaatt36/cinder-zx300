@@ -17,6 +17,7 @@ cd "$(dirname "$0")/.."
 TAG="${1:-}"
 M=cinder-home/dist/PAYLOAD.sha256
 REPO="${GITHUB_REPOSITORY:-superwilso/Cinder}"
+UPSTREAM=superwilso/Cinder
 DEV=; grep -q '  cinder-home/dist/dev/' "$M" && DEV=--with-dev
 
 if [ -z "$TAG" ] && bash tools/verify_payload_manifest.sh $DEV >/dev/null 2>&1; then
@@ -36,9 +37,14 @@ else
     # not published yet and the download is a 404 (v0.4.1-rc1's CI went red that way). ci.yml sets
     # CINDER_PAYLOAD_WAIT_MIN, and the check waits for release.yml to publish instead of failing.
     # Unset (a clone, release.yml) it fails at once, as before.
+    # A fork starts with the upstream's manifest and no releases of its own, so the upstream is asked
+    # second. Whichever answers, the files must still match the manifest below.
+    download() {
+        curl -fsSL --retry 3 -o "$WORK/cinder-payload.tar.gz" \
+            "https://github.com/$1/releases/download/$FROM/cinder-payload.tar.gz"
+    }
     waited=0
-    until curl -fsSL --retry 3 -o "$WORK/cinder-payload.tar.gz" \
-        "https://github.com/$REPO/releases/download/$FROM/cinder-payload.tar.gz"; do
+    until download "$REPO" || { [ "$REPO" != "$UPSTREAM" ] && download "$UPSTREAM"; }; do
         if [ "$waited" -ge "${CINDER_PAYLOAD_WAIT_MIN:-0}" ]; then
             echo "::error::could not download cinder-payload.tar.gz from release $FROM${CINDER_PAYLOAD_WAIT_MIN:+ (waited $waited min) — re-run this job once $FROM is published}"
             exit 1
