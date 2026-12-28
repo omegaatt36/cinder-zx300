@@ -332,20 +332,30 @@ fi
 # `ro.model.number` as the player's own: NW-A50Series on an A55, NW-A30Series on an A36 (the first
 # A30 survey, #68). The A30 runs Cinder for testing without the two parts built for the A50's board:
 # the `kernel` option (its I2C layout differs: the codec sits on bus 2) and `llusbdac` (made for
-# the A50's USB setup). Anything else is refused before a single write. A missing value is read as
-# an A50, which is what every install before this check did.
+# the A50's USB setup). Anything else is refused before a single write.
+#
+# THE ZX300 (this fork, DEVICE-UNVERIFIED). Its model number must come with a board name a ZX300 can
+# have. `NW-ZX300Series` and the boards BBDMP3 and BBDMP2 are what musicOS documents for the 16 GB
+# ZX300A; the 64 GB ZX300 is taken to read the same until one is surveyed. Walkman One puts BBDMP2
+# on an A50 as well, so the board can rule a player out but cannot tell a ZX300 from an A50 there:
+# the model number does that.
+# A missing model number is an A50 only when the board is the A50's own, BBDMP5. Upstream takes every
+# player without one as an A50; here that guess could put the A50's kernel on a ZX300.
 # >>> model-block — cinder-home/tools/test_model.sh runs these lines as they are
 MODEL_NUMBER="$("$BB" sed -n 's/^ro\.model\.number=//p' /system/build.prop 2>/dev/null | "$BB" head -1 | "$BB" tr -cd 'A-Za-z0-9-')"
-case "$MODEL_NUMBER" in
-    NW-A50Series|'') MODEL=a50 ;;
-    NW-A30Series) MODEL=a30 ;;
+BOARD="$("$BB" sed -n 's/^ro\.product\.board=//p' /system/build.prop 2>/dev/null | "$BB" head -1 | "$BB" tr -cd 'A-Za-z0-9_')"
+case "$MODEL_NUMBER:$BOARD" in
+    NW-ZX300Series:BBDMP3_linux|NW-ZX300Series:BBDMP2_linux) MODEL=zx300 ;;
+    *:BBDMP3_linux) MODEL=other ;;
+    NW-A50Series:*|:BBDMP5_linux) MODEL=a50 ;;
+    NW-A30Series:*) MODEL=a30 ;;
     *) MODEL=other ;;
 esac
 # <<< model-block
-echo "model: $MODEL (${MODEL_NUMBER:-ro.model.number not read: taken as an NW-A50})"
+echo "model: $MODEL (${MODEL_NUMBER:-ro.model.number not read}, board ${BOARD:-not read})"
 if [ "$MODEL" = other ]; then
-    echo "ERROR: this is an $MODEL_NUMBER. Cinder installs on the NW-A50 series, and on the NW-A30"
-    echo "       series for testing; nothing on this player was changed."
+    echo "ERROR: model ${MODEL_NUMBER:-unknown}, board ${BOARD:-unknown}. Cinder installs on the NW-A50 series,"
+    echo "       and on the NW-A30 series and NW-ZX300 for testing; nothing on this player was changed."
     sync; cleanup_mounts
     echo "== install ABORTED (player model not supported yet); nothing changed. =="
     exit 0
@@ -356,6 +366,22 @@ if [ "$MODEL" = a30 ]; then
     WANT_KERNEL=0
     WANT_LLUSBDAC=0
 fi
+# The ZX300 starts with the least that can run: whatever the options file says, nothing built for
+# the A50's board, nothing that goes into Sony's services or its boot script, and no radio (it has no
+# FM tuner). The volume table stays the one the player's own boot script loads, because Cinder's
+# tables are for the A50. An option comes back here once it has run on a ZX300.
+# >>> zx300-options — cinder-home/tools/test_model.sh runs these lines as they are
+if [ "$MODEL" = zx300 ]; then
+    on=0
+    for c in KERNEL LLUSBDAC FM FMREC PRELOAD ATRAC BT_AAC BT_SBC_XQ WIFI FAST_BOOT; do
+        eval "on=\$WANT_$c"
+        [ "$on" = 1 ] && echo "components: $c has not been made for the ZX300 yet — skipped"
+        eval "WANT_$c=0"
+    done
+    [ "$WANT_VOLTABLE" = region ] || echo "components: volume table '$WANT_VOLTABLE' is not for the ZX300 — keeping the player's own"
+    WANT_VOLTABLE=region
+fi
+# <<< zx300-options
 
 # the staged binary must be present (user copies 'cinder-home' to the storage root first)
 if [ ! -f "$SRC" ]; then
@@ -773,8 +799,10 @@ fi
 #      installed whenever they are staged, because `remove` is what puts Sony's kernel back. The
 #      script writes nothing without a saved original that reads back, and puts the original back
 #      if its own write does not read back. Non-fatal either way: the rest of the install goes on.
+#      None of it goes on a ZX300, so nothing there can write the boot partition.
 KERNEL_SH=$BIN/cinder-kernel.sh
 for kf in "$SRC_KERNEL_SH:$KERNEL_SH" "$SRC_BOOTIMG:$BIN/cinder-bootimg"; do
+    [ "$MODEL" = zx300 ] && break
     ksrc="${kf%%:*}"; kdst="${kf#*:}"
     [ -s "$ksrc" ] || continue
     "$BB" cat "$ksrc" > "$kdst.tmp" 2>/dev/null

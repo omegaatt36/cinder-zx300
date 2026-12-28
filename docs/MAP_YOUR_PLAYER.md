@@ -57,8 +57,9 @@ collection as `tools/device_map/device_map.py`, with the same scrubbing and leak
 - The model gate: Walkman One gives every model the WM1A's key, so the key cannot tell them
   apart. `ro.model.number` can (`NW-A50Series`, `NW-A30Series`; found by the NW-A36 survey, #68).
   `install_cinderhome.sh` reads it before any write (`cinder-home/tools/test_model.sh`), and
-  `cinder-kernel.sh` reads it again before it writes the boot partition. No value at all is taken
-  as an A50, as before.
+  `cinder-kernel.sh` reads it again before it writes the boot partition. In this fork both also read
+  `ro.product.board`: a ZX300 needs a board it can have, and no model number at all is taken as an
+  A50 only on the A50's own board (`BBDMP5_linux`).
 - Only the two keys Cinder already packages are supported; the installer refuses any other and shows it. A stock A30-series player needs a
   package sealed for its own key; Wampy says its stock firmware is unusable, so Walkman One is the
   route.
