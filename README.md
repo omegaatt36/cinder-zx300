@@ -3,7 +3,7 @@
 > [!WARNING]
 > **This is an unofficial port of [Cinder](https://github.com/superwilso/Cinder) to the Sony NW-ZX300.
 > It has not run on a ZX300 yet: do not install it on one.** The release and installer links below
-> are upstream's and do not support the ZX300. Report ZX300 problems here, not upstream.
+> are upstream's and do not support the ZX300. Please do not report ZX300 problems upstream.
 >
 > Cinder is by [superwilso](https://github.com/superwilso) and its contributors, under the
 > [PolyForm Noncommercial 1.0.0](LICENSE) licence, which this fork keeps. The rest of this page is
