@@ -293,12 +293,19 @@ pub fn fit(f: &BTreeMap<String, String>) -> Vec<Row> {
     // install_cinderhome.sh reads the same property through cinder-model.sh.
     let model = get("model_number");
     let a30 = model == "NW-A30Series";
+    // Named by musicOS for the ZX300A; not read off a ZX300 yet. The installer also wants its board.
+    let zx300 = model == "NW-ZX300Series";
     rows.push(match model {
         "NW-A50Series" => row("Model", Verdict::Pass, "an NW-A50 series player, what Cinder is built for"),
         "NW-A30Series" => row(
             "Model",
             Verdict::Differs,
             "NW-A30 series: installs for testing; the kernel and low-latency USB DAC options are skipped",
+        ),
+        "NW-ZX300Series" => row(
+            "Model",
+            Verdict::Differs,
+            "NW-ZX300: this fork's port, not run on one yet; only the basic options are installed",
         ),
         "" => row("Model", Verdict::Unknown, "the survey did not read one"),
         other => row("Model", Verdict::Differs, format!("{other}: the installer refuses this model for now")),
@@ -416,6 +423,12 @@ pub fn fit(f: &BTreeMap<String, String>) -> Vec<Row> {
             Verdict::Differs,
             "cinder-llusbdac is built for the NW-A50's USB setup; the installer skips it here",
         )
+    } else if zx300 {
+        row(
+            "USB DAC, low latency",
+            Verdict::Differs,
+            "cinder-llusbdac has to be built for the ZX300's board; the installer skips it here",
+        )
     } else if get("kernel").contains(LLUSBDAC_KERNEL) {
         row(
             "USB DAC, low latency",
@@ -431,7 +444,7 @@ pub fn fit(f: &BTreeMap<String, String>) -> Vec<Row> {
     });
 
     rows.push(match get("boot_p8_sectors") {
-        _ if a30 => row(
+        _ if a30 || zx300 => row(
             "Kernel (boot partition)",
             Verdict::Differs,
             "the kernel option is built for the NW-A50's board; the installer skips it here",
@@ -468,6 +481,9 @@ pub fn fit(f: &BTreeMap<String, String>) -> Vec<Row> {
         if a30 {
             "need the running player. FM: the A30 kernel gives the tuner's address to another part; \
              Cinder's FM option moves it back (not yet proven on an A30)"
+        } else if zx300 {
+            "need the running player: the live map over adb (not part of this report). \
+             The ZX300 has no FM tuner, and the installer skips Wi-Fi here"
         } else {
             "need the running player: the live map over adb (not part of this report)"
         },
@@ -762,6 +778,18 @@ mod tests {
         f.insert("model_number".into(), "NW-A30Series".into());
         let differs: Vec<&str> = fit(&f)
             .into_iter()
+            .filter(|r| r.verdict == Verdict::Differs)
+            .map(|r| r.what)
+            .collect();
+        assert_eq!(
+            differs,
+            ["Model", "USB DAC, low latency", "Kernel (boot partition)"]
+        );
+        // A ZX300 leaves out the same two, whatever its kernel and partition look like.
+        f.insert("model_number".into(), "NW-ZX300Series".into());
+        let rows = fit(&f);
+        let differs: Vec<&str> = rows
+            .iter()
             .filter(|r| r.verdict == Verdict::Differs)
             .map(|r| r.what)
             .collect();
