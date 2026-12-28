@@ -130,14 +130,18 @@ static void dsd_native_tick(long long now) {
     next_ms = now + 2000;
     const int want = cinder_get_dsd_native() ? 1 : 0;
     if (!dsd.due(want)) return;
-    if (dsd.ask_start()) dsd.start = sound_service_number("builtin_dsd_process_mode");
+    if (dsd.ask_start()) {
+        dsd.start = sound_service_number("builtin_dsd_process_mode");
+        dsd.se_start = se_jack_dsd_native();
+    }
     char kv[48];
     std::snprintf(kv, sizeof kv, "builtin_dsd_process_mode=%d", dsd.mode(want));
     const int a = sound_service_setting(kv);
-    const int b = sound_service_setting(want ? "se_hp_dsd_native_enabled=1" : "se_hp_dsd_native_enabled=0");
+    const int se = dsd.se(want);
+    const int b = se < 0 ? 0 : sound_service_setting(se ? "se_hp_dsd_native_enabled=1" : "se_hp_dsd_native_enabled=0");
     char m[192];
-    std::snprintf(m, sizeof m, "sound: DSD %s on the headphone jack (settings rc %d %d; mode %d, %d at start)",
-                  want ? "native" : "converted to PCM", a, b, dsd.mode(want), dsd.start);
+    std::snprintf(m, sizeof m, "sound: native DSD %s (settings rc %d %d; mode %d, %d at start; 3.5 mm %d, %d at start)",
+                  want ? "on" : "off, as the player started", a, b, dsd.mode(want), dsd.start, se, dsd.se_start);
     clog_(m);
     if (a == 0 && b == 0) dsd.sent = want;   // otherwise the service is not up yet: again in 2 s
 }

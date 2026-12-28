@@ -431,3 +431,12 @@ static int sound_service_number(const char* key) {
     if (f(dummy, std::string(key), v) != 0 || v.empty() || v[0] < '0' || v[0] > '9') return -1;
     return std::atoi(v.c_str());
 }
+
+// Does this player send DSD to the 3.5 mm jack as it is? Sony's own check, a static that reads
+// `persist.sys.sony.icx.sehp.dsd` (analysis/RE_dmp_feature.md). 1, 0, or -1 where it cannot be asked.
+static int se_jack_dsd_native() {
+    typedef bool (*fn)();
+    if (void* h = dlopen("libDmpFeature.so", RTLD_NOW))
+        if (fn f = (fn)dlsym(h, "_ZN3pst10dmpfeature10DmpFeature23IsFeaturedSeHpDsdNativeEv")) return f() ? 1 : 0;
+    return -1;
+}

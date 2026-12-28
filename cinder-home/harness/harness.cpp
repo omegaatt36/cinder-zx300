@@ -90,6 +90,7 @@ static bool g_fake_rx_ldac_fault = false;
 static int g_fake_rx_handle_cookie = 0;
 static int g_fake_dmp_handle_cookie = 0;
 static bool fake_dmp_false() { return false; }
+static bool fake_dmp_true() { return true; }
 static int g_fake_sss_handle_cookie = 0;   // libSoundServiceSettingsDmp, for "sound_service_dsd_mode"
 
 // Per-thread role. 0 = not seen yet, RUNNING = executing app code, SLEEPING = parked with a wake
@@ -1181,7 +1182,7 @@ void* dlopen(const char* path, int) {
     // (Read g_state directly: cinder_harness_state_get takes the lock this function holds.)
     if (p == "libDmpFeature.so")
         for (const auto& kv : *g_state)
-            if (kv.first == "stock_dmp_feature" && kv.second) return (void*)&g_fake_dmp_handle_cookie;
+            if ((kv.first == "stock_dmp_feature" && kv.second) || kv.first == "se_jack_dsd") return (void*)&g_fake_dmp_handle_cookie;
     if (p == "libSoundServiceSettingsDmp.so")
         for (const auto& kv : *g_state)
             if (kv.first == "sound_service_dsd_mode") return (void*)&g_fake_sss_handle_cookie;
@@ -1200,6 +1201,10 @@ void* dlsym(void* h, const char* sym) {
         s == "_ZN3pst8services28BtPlayerServiceClientFactory14CreateInstanceEv") {
         return (void*)&fake_rx_create;
     }
+    if (h == (void*)&g_fake_dmp_handle_cookie &&
+        s == "_ZN3pst10dmpfeature10DmpFeature23IsFeaturedSeHpDsdNativeEv")   // the 3.5 mm jack's native DSD
+        for (const auto& kv : *g_state)
+            if (kv.first == "se_jack_dsd") return kv.second ? (void*)&fake_dmp_true : (void*)&fake_dmp_false;
     if (h == (void*)&g_fake_dmp_handle_cookie &&
         s == "_ZN3pst10dmpfeature10DmpFeature22IsFeaturedSourceDirectEv") {
         return (void*)&fake_dmp_false;   // stock A50 1.02 (analysis/RE_dmp_feature.md)
