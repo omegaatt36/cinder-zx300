@@ -334,11 +334,11 @@ fi
 # the `kernel` option (its I2C layout differs: the codec sits on bus 2) and `llusbdac` (made for
 # the A50's USB setup). Anything else is refused before a single write.
 #
-# THE ZX300 (this fork, DEVICE-UNVERIFIED). Its model number must come with a board name a ZX300 can
-# have. `NW-ZX300Series` and the boards BBDMP3 and BBDMP2 are what musicOS documents for the 16 GB
-# ZX300A; the 64 GB ZX300 is taken to read the same until one is surveyed. Walkman One puts BBDMP2
-# on an A50 as well, so the board can rule a player out but cannot tell a ZX300 from an A50 there:
-# the model number does that.
+# THE ZX300 (this fork; no install has run on one, DEVICE-UNVERIFIED). Its model number must come with a board name a ZX300 can
+# have. MEASURED 2026-12-28 on one 64 GB ZX300 with Walkman One: `NW-ZX300Series`, board BBDMP2, and
+# a kernel configured for BBDMP3. A stock ZX300 has not been read; BBDMP3 is what musicOS documents
+# for the stock ZX300A. Walkman One puts BBDMP2 on an A50 as well, so the board can rule a player out
+# but cannot tell a ZX300 from an A50 there: the model number does that.
 # A missing model number is an A50 only when the board is the A50's own, BBDMP5. Upstream takes every
 # player without one as an A50; here that guess could put the A50's kernel on a ZX300.
 # >>> model-block — cinder-home/tools/test_model.sh runs these lines as they are
