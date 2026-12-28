@@ -46,6 +46,7 @@ echo "== cinder-kernel.sh"
 printf '#!/bin/sh\nexec "$@"\n' > "$T/bb"; chmod +x "$T/bb"
 run() { BB="$T/bb" CINDER_BUILD_PROP="$T/build.prop" CINDER_BOOTIMG="$H" CINDER_BOOT_DEV="$T/dev" CINDER_BOOT_SAVED="$T/saved.img" \
         CINDER_BOOT_NEW="$T/new.img" sh "$HERE/deploy/cinder-kernel.sh" "$@"; }
+printf 'ro.product.board=BBDMP5_linux\n' > "$T/build.prop"  # no model number: an A50 by its board
 check "status: Sony's in place" "$(run status | sed -n 's/^in place: //p')" sony
 run install "$T/zImage" >/dev/null
 check "install: the original is saved" "$(cmp -s "$T/saved.img" "$T/sony.img" && echo same)" same
@@ -73,6 +74,16 @@ cp "$T/sony.img" "$T/dev"
 printf 'ro.product.board=BBDMP2_linux\nro.model.number=NW-A30Series\n' > "$T/build.prop"  # the NW-A36 survey (#68)
 check "an NW-A30: install refuses" "$(run install "$T/zImage" >/dev/null; echo $?)" 1
 check "...and Sony's image stays" "$("$H" same "$T/dev" "$T/sony.img"; echo $?)" 0
+zx() {  # zx <name> <build.prop text> — the install refuses and the partition is as it was
+    printf "%b" "$2" > "$T/build.prop"
+    check "$1: install refuses" "$(run install "$T/zImage" >/dev/null; echo $?)" 1
+    check "...and Sony's image stays" "$("$H" same "$T/dev" "$T/sony.img"; echo $?)" 0
+}
+zx "a ZX300" 'ro.product.board=BBDMP3_linux\nro.model.number=NW-ZX300Series\n'
+zx "a ZX300 on Walkman One" 'ro.product.board=BBDMP2_linux\nro.model.number=NW-ZX300Series\n'
+zx "a ZX300's board with an A50's name" 'ro.product.board=BBDMP3_linux\nro.model.number=NW-A50Series\n'
+zx "Walkman One's board and no model number" 'ro.product.board=BBDMP2_linux\n'
+zx "nothing in build.prop" ''
 printf 'ro.model.number=NW-A50Series\n' > "$T/build.prop"
 check "an NW-A50 by name: install goes ahead" "$(run install "$T/zImage" >/dev/null; echo $?)" 0
 
