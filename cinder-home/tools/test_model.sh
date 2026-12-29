@@ -50,7 +50,7 @@ options() {  # options <MODEL> -> the options still on, and the volume table
     sh "$SP/run.sh" | grep -v '^components: ' | sort | tr '\n' ' '
 }
 check "a ZX300 with every option ticked" "$(options zx300)" \
-    "AUDIOBOOKS BATTERY CLOCK MSC POWER PREVIEW SCROBBLE SEARCH UMOUNT table=region "
+    "AUDIOBOOKS BATTERY CLOCK LLUSBDAC MSC POWER PREVIEW SCROBBLE SEARCH UMOUNT table=region "
 check "an A50 keeps every option" "$(options a50)" "$(printf '%s\n' $OPTS table=stock | sort | tr '\n' ' ')"
 
 echo "test_model: $PASS passed, $FAIL failed"
