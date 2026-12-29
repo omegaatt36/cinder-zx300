@@ -427,7 +427,7 @@ pub fn fit(f: &BTreeMap<String, String>) -> Vec<Row> {
         row(
             "USB DAC, low latency",
             Verdict::Differs,
-            "cinder-llusbdac has to be built for the ZX300's board; the installer skips it here",
+            "cinder-llusbdac's ZX300 build has to be copied to the drive by hand; the A50's is refused here",
         )
     } else if get("kernel").contains(LLUSBDAC_KERNEL) {
         row(

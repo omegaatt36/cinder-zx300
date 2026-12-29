@@ -373,7 +373,7 @@ fi
 # >>> zx300-options — cinder-home/tools/test_model.sh runs these lines as they are
 if [ "$MODEL" = zx300 ]; then
     on=0
-    for c in KERNEL LLUSBDAC FM FMREC PRELOAD ATRAC BT_AAC BT_SBC_XQ WIFI FAST_BOOT; do
+    for c in KERNEL FM FMREC PRELOAD ATRAC BT_AAC BT_SBC_XQ WIFI FAST_BOOT; do
         eval "on=\$WANT_$c"
         [ "$on" = 1 ] && echo "components: $c has not been made for the ZX300 yet — skipped"
         eval "WANT_$c=0"
@@ -944,8 +944,14 @@ fi
 #      SHA-256 installer/src/llusbdac.rs pins), because cinder-msc loads it into the kernel. An
 #      install that did not bring the file (a package copied over by hand) keeps the one already
 #      in place when that is the pinned one: until 12-22 it deleted it, and the switch went with it.
+#      A module fits one kernel, and its version string does not tell the players apart: the ZX300 has
+#      a build of its own (the same source, cinder-llusbdac's ZX300 workflow), and each player takes
+#      only its own. MEASURED 2026-12-29 on a 64 GB ZX300 with Walkman One, loaded from RAM: 11 minutes
+#      of 24-bit from a Mac without a drop, about 36 ms, and a clean unload.
 # >>> llusbdac
 LLUSBDAC_SHA256="e4b8dadf582d1f5563a1c33714cd599b07914b801c61aff5e1374185eb36bb92"
+LLUSBDAC_SHA256_ZX300="2e3d2a443b333c9e2f5c6dddf461428e4cf035334ec0d4bbcd83d79b313667c4"
+[ "$MODEL" = zx300 ] && LLUSBDAC_SHA256="$LLUSBDAC_SHA256_ZX300"
 LLUSBDAC_KO=$VENDOR/lib/modules/llusbdac.ko
 LLUSBDAC_IN=0
 if [ "$WANT_LLUSBDAC" = 1 ]; then

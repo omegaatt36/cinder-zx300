@@ -83,12 +83,13 @@ check "the .appcfg still on the old launcher: nothing removed" "$(ls "$(O)/bin" 
 
 echo "the low-latency USB DAC module"
 KO() { echo "$R/system/vendor/cinder/lib/modules/llusbdac.ko"; }
-module() {  # module <WANT> <pinned file's body> — the block, its pin moved to a file made here
-  { echo "BB=; VENDOR=$R/system/vendor/cinder; WANT_LLUSBDAC=$1"
+module() {  # module <WANT> <pinned file's body> [MODEL] — the block, its pins moved to files made here
+  { echo "BB=; VENDOR=$R/system/vendor/cinder; WANT_LLUSBDAC=$1; MODEL=${3:-a50}"
     grep '^vt_sha()' "$HERE/deploy/install_cinderhome.sh"
     awk '/^btaac_put\(\) \{/ {f=1} f; f && /^\}/ {exit}' "$HERE/deploy/install_cinderhome.sh"
     block llusbdac | sed -e "s#/contents/#$R/contents/#g" \
-      -e "s#^LLUSBDAC_SHA256=.*#LLUSBDAC_SHA256=$(printf %s "$2" | sha256sum | cut -d' ' -f1)#"; } > "$T/run.sh"
+      -e "s#^LLUSBDAC_SHA256=.*#LLUSBDAC_SHA256=$(printf %s "$2" | sha256sum | cut -d' ' -f1)#" \
+      -e "s#^LLUSBDAC_SHA256_ZX300=.*#LLUSBDAC_SHA256_ZX300=$(printf %s "$2-zx300" | sha256sum | cut -d' ' -f1)#"; } > "$T/run.sh"
   sed -i 's#"\$BB" #command #g' "$T/run.sh"
   sh "$T/run.sh" > "$R/out" 2>&1
 }
@@ -106,6 +107,12 @@ check "not staged, another version in place: it goes" "$(have)" none
 check "…and the log says so" "$(grep -c '^WARN: llusbdac' "$R/out")" 1
 fresh; place good ""; module 0 good
 check "unticked: it goes" "$(have)" none
+fresh; place "" good-zx300; module 1 good zx300
+check "a ZX300 takes its own build" "$(have)" good-zx300
+fresh; place "" good; module 1 good zx300
+check "…and refuses the A50's" "$(have)" none
+fresh; place "" good-zx300; module 1 good
+check "an A50 refuses the ZX300's" "$(have)" none
 
 echo "the uninstaller"
 uninstall() {  # the uninstaller with /system, /data and /contents in the scratch root
