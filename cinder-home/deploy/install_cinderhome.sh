@@ -851,7 +851,7 @@ if [ "$WANT_BT_AAC" = 1 ]; then
         echo "WARN: bt-aac selected but its libraries are not staged — nothing installed."
     else
         "$BB" mkdir -p "$VENDOR/lib/preload" 2>/dev/null
-        "$BB" chmod 755 "$VENDOR/lib/preload" 2>/dev/null   # the service runs as uid 100
+        "$BB" chmod 755 "$VENDOR/lib" "$VENDOR/lib/preload" 2>/dev/null   # the service runs as uid 100
         if btaac_put "$SRC_FDK" "$BTAAC_FDK" && btaac_put "$SRC_BTAAC" "$BTAAC_LIB"; then
             BTAAC_IN=1
             echo "bt-aac: installed (AAC from the next start)"
@@ -877,7 +877,7 @@ if [ "$WANT_ATRAC" = 1 ]; then
         echo "WARN: atrac selected but its library is not staged — nothing installed."
     else
         "$BB" mkdir -p "$VENDOR/lib/preload" 2>/dev/null
-        "$BB" chmod 755 "$VENDOR/lib/preload" 2>/dev/null
+        "$BB" chmod 755 "$VENDOR/lib" "$VENDOR/lib/preload" 2>/dev/null
         if btaac_put "$SRC_ATRAC" "$ATRAC_LIB"; then
             ATRAC_IN=1
             echo "atrac: installed (ATRAC plays from the next start)"
@@ -900,7 +900,7 @@ if [ "$WANT_FMREC" = 1 ]; then
         echo "WARN: fmrec selected but its library is not staged — nothing installed."
     else
         "$BB" mkdir -p "$VENDOR/lib/preload" 2>/dev/null
-        "$BB" chmod 755 "$VENDOR/lib/preload" 2>/dev/null
+        "$BB" chmod 755 "$VENDOR/lib" "$VENDOR/lib/preload" 2>/dev/null
         if btaac_put "$SRC_FMREC" "$FMREC_LIB"; then
             FMREC_IN=1
             echo "fmrec: installed (RECORD appears on the FM screen from the next start)"
@@ -916,7 +916,7 @@ fi
 BTWATCH_LIB=$VENDOR/lib/preload/BtCommonService.2.so
 if "$BB" grep -q cinder-hagowrap "$SONYBIN/hagodaemon" 2>/dev/null && [ -s "$SRC_BTWATCH" ]; then
     "$BB" mkdir -p "$VENDOR/lib/preload" 2>/dev/null
-    "$BB" chmod 755 "$VENDOR/lib/preload" 2>/dev/null
+    "$BB" chmod 755 "$VENDOR/lib" "$VENDOR/lib/preload" 2>/dev/null
     btaac_put "$SRC_BTWATCH" "$BTWATCH_LIB" && echo "btwatch: installed (from the next start)" \
         || { echo "WARN: btwatch — the library did not copy whole; not installed."; "$BB" rm -f "$BTWATCH_LIB"; }
 else
@@ -929,7 +929,7 @@ fi
 A30FM_KO=$VENDOR/lib/modules/cinder_a30fm.ko
 if [ "$WANT_FM" = 1 ] && [ "$MODEL" = a30 ] && [ -s /contents/cinder_a30fm.ko ]; then
     "$BB" mkdir -p "$VENDOR/lib/modules" 2>/dev/null
-    "$BB" chmod 755 "$VENDOR/lib/modules" 2>/dev/null
+    "$BB" chmod 755 "$VENDOR/lib" "$VENDOR/lib/modules" 2>/dev/null
     if btaac_put /contents/cinder_a30fm.ko "$A30FM_KO"; then
         echo "fm: NW-A30 tuner fix installed ($A30FM_KO)"
     else
@@ -948,6 +948,8 @@ fi
 #      a build of its own (the same source, cinder-llusbdac's ZX300 workflow), and each player takes
 #      only its own. MEASURED 2026-12-29 on a 64 GB ZX300 with Walkman One, loaded from RAM: 11 minutes
 #      of 24-bit from a Mac without a drop, about 36 ms, and a clean unload.
+#      755 on lib as well as modules: under umask 077 mkdir -p leaves lib 0700, cinder-home (uid 100)
+#      then cannot see the module, and the Low latency row stays hidden.
 # >>> llusbdac
 LLUSBDAC_SHA256="e4b8dadf582d1f5563a1c33714cd599b07914b801c61aff5e1374185eb36bb92"
 LLUSBDAC_SHA256_ZX300="2e3d2a443b333c9e2f5c6dddf461428e4cf035334ec0d4bbcd83d79b313667c4"
@@ -956,7 +958,7 @@ LLUSBDAC_KO=$VENDOR/lib/modules/llusbdac.ko
 LLUSBDAC_IN=0
 if [ "$WANT_LLUSBDAC" = 1 ]; then
     "$BB" mkdir -p "$VENDOR/lib/modules" 2>/dev/null
-    "$BB" chmod 755 "$VENDOR/lib/modules" 2>/dev/null
+    "$BB" chmod 755 "$VENDOR/lib" "$VENDOR/lib/modules" 2>/dev/null
     if [ "$(vt_sha /contents/llusbdac.ko)" = "$LLUSBDAC_SHA256" ] && btaac_put /contents/llusbdac.ko "$LLUSBDAC_KO"; then
         LLUSBDAC_IN=1
         echo "llusbdac: installed (Places ▸ USB-DAC ▸ Low latency)"
