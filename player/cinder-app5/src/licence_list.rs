@@ -10,6 +10,7 @@ pub const PARTS: &[(&str, &str)] = &[
     ("curl", "curl (MIT-style)"),
     ("dr_flac", "Public domain or MIT-0"),
     ("fdk-aac", "Fraunhofer FDK AAC"),
+    ("Flexoki (palette)", "MIT"),
     ("Hanken Grotesk", "OFL-1.1"),
     ("iw", "ISC"),
     ("JetBrains Mono", "OFL-1.1"),

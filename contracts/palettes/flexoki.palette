@@ -1,0 +1,37 @@
+# Flexoki — the dark side of Steph Ango's Flexoki, an ink-and-paper colour scheme.
+#
+#   https://stephango.com/flexoki · MIT licence, copyright (c) 2023 Steph Ango
+#   (player/cinder-ui/palettes/flexoki-LICENSE)
+#
+# Every colour is one of Flexoki's own. By day each has the use Flexoki's dark theme gives it: black
+# (bg), base-950 (bg-2), base-900 (ui), base-200, 500 and 700 (tx, tx-2, tx-3), and green-400 for the
+# accent, on green-950 for the row.
+#
+# NIGHT: Flexoki has nothing dimmer than its dark theme, so the words take the next steps down the
+# same scale, base-500, 600 and 700, and the accent green-600. Written BEFORE the night dim, like
+# every palette; the player scales them by 55% on the way to the panel.
+#
+# Preview it:  cd player && cargo run -p cinder-host -- --palette cinder-ui/palettes/flexoki.palette
+
+name = Flexoki
+
+day.bg    = #100f0f
+day.panel = #1c1b1a
+day.line  = #282726
+day.ink   = #cecdc3
+day.dim   = #878580
+day.faint = #575653
+
+night.bg    = #100f0f
+night.panel = #1c1b1a
+night.line  = #282726
+night.ink   = #878580
+night.dim   = #6f6e69
+night.faint = #575653
+
+day.accent       = #879a39
+day.accent_ink   = #100f0f
+day.row_select   = #1a1e0c
+night.accent     = #66800b
+night.accent_ink = #100f0f
+night.row_select = #1a1e0c

@@ -16,6 +16,8 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
 
 ## [Unreleased]
 
+- **A Flexoki palette** in Settings ▸ Look ▸ Colours: the dark side of [Flexoki](https://stephango.com/flexoki) by
+  Steph Ango, with its green as the accent. *Covered by tests; device-unverified.*
 - **The player sleeps again after USB-DAC** ([#82](https://github.com/superwilso/Cinder/issues/82)). Once a computer
   had played through it, Cinder went on counting that as sound until a restart: no codec standby, no early suspend
   and no switching off when idle. *Covered by a test; device-verified on an NW-ZX300, not run on an A50.*
