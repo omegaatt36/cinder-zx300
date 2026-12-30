@@ -281,9 +281,8 @@ void apply_usb_dac() {
             std::snprintf(lm, sizeof lm, "usb-dac: low latency — cinder-msc llusbdac rc=%d", lr);
             clog_(lm);
             g_uac_playing = false;
-            g_uac_low_latency = lr == 0;
             g_uac_route = -1;
-            llusbdac_publish();
+            llusbdac_publish(lr == 0);
         } else if (on) {
             if (cinder_get_bt_route()) {
                 // Headphones connected: bridge the capture to them. The bridge owns the capture PCM

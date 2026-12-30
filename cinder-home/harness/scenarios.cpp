@@ -2680,7 +2680,9 @@ static void s_usb_dac_low_latency_stays_awake(void) {
     cinder_harness_script("cinder_get_usb_dac_low_latency", 1);
     cinder_harness_run();
     check_eq(cinder_harness_count("Uac::Start"), 0, "Sony's renderer is left out");
-    check(cinder_harness_count("system:/system/vendor/cinder/bin/cinder-msc llusbdac") >= 1, "the module was loaded");
+    const auto loaded = cinder_harness_first_ms("system:/system/vendor/cinder/bin/cinder-msc llusbdac");
+    check(loaded >= 0, "the module was loaded");
+    check(cinder_harness_last_ms("Uac::GetStatus") < loaded, "Sony polling stops when the module takes over");
     check(std::strncmp(power_state(), "mem", 3) != 0, "a dark screen does not put the SoC in stage 1");
     check_eq(codec_standbys(), 0, "nor the DAC and amp to standby under the stream");
 }
