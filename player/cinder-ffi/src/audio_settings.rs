@@ -417,6 +417,12 @@ pub extern "C" fn cinder_set_usb_dac_format(
     write(|r| r.app.set_usb_dac_format(rate, bits, chans));
 }
 
+/// v0.5's USB-DAC page shows these two; v0.4's has no line for either.
+#[no_mangle]
+pub extern "C" fn cinder_set_usb_dac_kind(_kind: libc::c_uint) {}
+#[no_mangle]
+pub extern "C" fn cinder_set_jack(_route: libc::c_int) {}
+
 /// What is making the sound when it is not the library, once a second from the shell: `kind` is a
 /// `CINDER_LIVE_*` (0 = the library), `playing` 0 while that source is paused. Now Playing follows it.
 #[no_mangle]

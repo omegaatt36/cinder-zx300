@@ -12,7 +12,7 @@ impl Ui {
 
     pub(super) fn tap_usbdac(&mut self, x: i32, y: i32) -> i32 {
         let (rows, acts) = usbdac::rows();
-        let l = self.set_laid(&rows, false);
+        let l = self.set_laid(&rows, true);
         let i = match set5::hit(self.size, &rows, &l, self.page_scroll, x, y) {
             Some(SetHit::Back) => {
                 self.back();
@@ -80,15 +80,16 @@ mod tests {
     /// Tap the middle of row `i`, or of option `k` of it.
     fn tap_row(u: &mut Ui, i: usize, k: Option<usize>) -> i32 {
         let (rows, _) = rows();
-        let l = set5::lay(&u.fonts, &u.theme, u.size, &rows);
+        let l = set5::settings(&u.fonts, &u.theme, u.size, &rows);
         let (y, h) = l.row_y(i).unwrap();
         let x = k.map_or(240, |k| if k == 0 { 130 } else { 350 });
-        u.tap(x, set5::top(u.size) + y + h / 2)
+        u.tap(x, cinder_ui::lib5::page_top(u.size) + y + h / 2)
     }
 
     fn text_of(i: usize) -> String {
         match &rows().0[i].kind {
-            Kind::Panel(p) => format!("{}|{}|{}|{}", p.title, p.sub, p.time, p.drops),
+            Kind::Readout(p) => format!("{} {}, {}|{}", p.kind, p.main, p.under, p.time),
+            Kind::Info(v) | Kind::Nav(v) => v.clone(),
             _ => String::new(),
         }
     }
@@ -100,44 +101,99 @@ mod tests {
         crate::bt::reset();
         reset();
         let mut u = ui();
-        assert!(text_of(0).starts_with("Ready|"));
+        assert!(text_of(0).contains("Ready, "));
         cinder_set_usb_dac_format(96000, 24, 2);
         assert_eq!(cinder_get_usb_dac(), 0);
         let last = rows().0.len() - 1;
         assert_eq!(tap_row(&mut u, last, None), ACT_TOGGLE);
         assert_eq!(cinder_get_usb_dac(), 1);
+        cinder_set_usb_dac_kind(1);
         cinder_set_usb_dac_format(96000, 24, 2);
-        assert!(text_of(0)
-            .starts_with("96 kHz, 24 bit|From the computer to the headphone jack|0:00:00"));
+        assert_eq!(text_of(0), "PCM 96 kHz, 24 bit|0:00:00");
         assert_eq!(tap_row(&mut u, last, None), ACT_TOGGLE);
         assert_eq!(cinder_get_usb_dac(), 0);
         // The shell's reconcile raises nothing and clears the format.
         cinder_set_usb_dac(1);
         cinder_set_usb_dac_format(48000, 16, 2);
-        assert!(text_of(0).starts_with("48 kHz, 16 bit|"));
+        assert!(text_of(0).starts_with("PCM 48 kHz, 16 bit|"));
+        cinder_set_usb_dac_kind(2);
+        cinder_set_usb_dac_format(2_822_400, 1, 2);
+        assert!(text_of(0).starts_with("DSD 2.8 MHz, 1 bit|"));
         cinder_set_usb_dac(0);
-        assert!(text_of(0).starts_with("Ready|"));
+        assert!(text_of(0).contains("Ready, "));
     }
 
+    /// The counts are low latency's alone, and one that is not 0 stands out.
     #[test]
-    fn low_latency_changes_only_while_off_and_drops_show() {
+    fn low_latency_is_chosen_while_off_and_its_counts_show() {
         let _turn = crate::settings::fresh();
         crate::bt::reset();
         reset();
         let mut u = ui();
+        let cells = || match &rows().0[0].kind {
+            Kind::Readout(p) => p.cells.clone(),
+            _ => panic!("the page starts with its readout"),
+        };
         assert_eq!(rows().0.len(), 3, "no low latency row without llusbdac");
         cinder_set_usb_dac_low_latency(1, 0);
         assert_eq!(rows().0.len(), 4);
+        cinder_set_usb_dac(1);
+        assert_eq!(text_of(2), "Off");
+        assert_eq!(tap_row(&mut u, 2, None), ACT_NONE);
+        assert_eq!(cinder_get_usb_dac_low_latency(), 0, "a line, not a switch");
+        cinder_set_usb_dac_format(48000, 24, 2);
+        assert!(cells().is_empty(), "nothing counts here, so there is no 0");
+        cinder_set_usb_dac(0);
         assert_eq!(tap_row(&mut u, 2, None), ACT_NONE);
         assert_eq!(cinder_get_usb_dac_low_latency(), 1);
         cinder_set_usb_dac(1);
-        assert_eq!(tap_row(&mut u, 2, None), ACT_NONE);
-        assert_eq!(cinder_get_usb_dac_low_latency(), 1, "refused while on");
-        assert!(u.toast.on.is_some());
+        cinder_set_usb_dac_low_latency(1, 1);
+        assert_eq!(text_of(2), "About 50 ms");
         unsafe {
-            cinder_set_usb_dac_ll_stats(c"state=streaming rate=48000 overrun=1 underrun=2".as_ptr())
+            cinder_set_usb_dac_ll_stats(
+                c"state=streaming rate=48000 bits=24 buffer_us=4126 overrun=1 underrun=0".as_ptr(),
+            )
         };
-        assert!(text_of(0).ends_with("3 drops"));
+        let got: Vec<_> = cells().iter().map(|c| (c.value.clone(), c.bad)).collect();
+        let want = [("4.1 ms", false), ("0", false), ("1", true), ("0", false)];
+        assert_eq!(got, want.map(|(v, b)| (v.to_string(), b)));
+    }
+
+    /// The module's line changes every second; the page is drawn again only for what it shows.
+    #[test]
+    fn a_line_that_shows_the_same_draws_nothing() {
+        let _turn = crate::settings::fresh();
+        crate::bt::reset();
+        reset();
+        cinder_set_usb_dac_low_latency(1, 1);
+        cinder_set_usb_dac(1);
+        let ll = |line: &std::ffi::CStr| unsafe { cinder_set_usb_dac_ll_stats(line.as_ptr()) };
+        ll(c"state=streaming rate=44100 bits=24 frames=3953754 buffer_us=4126");
+        let at = rev();
+        ll(c"state=streaming rate=44100 bits=24 frames=3997854 buffer_us=4081");
+        assert_eq!(rev(), at);
+        ll(c"state=streaming rate=44100 bits=24 frames=4041954 buffer_us=3990");
+        assert_ne!(rev(), at);
+    }
+
+    #[test]
+    fn the_output_line_names_what_plays() {
+        let _turn = crate::settings::fresh();
+        crate::bt::reset();
+        reset();
+        let mut u = ui();
+        cinder_set_usb_dac(1);
+        assert_eq!(text_of(1), "Headphone jack");
+        for (route, word) in [
+            (2, "4.4 mm jack"),
+            (1, "3.5 mm jack"),
+            (0, "Nothing plugged in"),
+        ] {
+            cinder_set_jack(route);
+            assert_eq!(text_of(1), word);
+        }
+        tap_row(&mut u, 1, None);
+        assert_eq!(u.screen, Screen::Bt(crate::bt::Page::Main));
     }
 
     #[test]
@@ -154,7 +210,7 @@ mod tests {
             cinder_set_usb_dac_ll_stats(c"state=streaming rate=44100 bits=24".as_ptr());
         }
         cinder_set_usb_dac_format(0, 0, 0);
-        assert!(text_of(0).starts_with("44.1 kHz, 24 bit|"));
+        assert!(text_of(0).starts_with("PCM 44.1 kHz, 24 bit|"));
         assert_eq!(format_now(), "44.1 kHz, 24 bit");
         assert!(!u.viz_shown());
         assert!(!u.tap_cover(240, 240));
@@ -162,6 +218,7 @@ mod tests {
             cinder_set_usb_dac_ll_stats(c"state=idle rate=44100 bits=24".as_ptr());
         }
         assert!(format_now().is_empty());
+        assert!(text_of(0).contains("Waiting, "));
         cinder_set_usb_dac(0);
         u.set_live((0, false));
         assert!(u.viz_shown());
@@ -170,7 +227,6 @@ mod tests {
         cinder_set_usb_dac(1);
         cinder_set_usb_dac_format(48000, 16, 2);
         assert_eq!(format_now(), "48 kHz, 16 bit");
-        assert!(!text_of(0).contains("drops"));
         reset();
     }
 

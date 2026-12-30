@@ -388,6 +388,7 @@ void jack_watch_tick() {
     if (now < 0) return;                       // the balanced plug is out and the other jack not read yet
     const int prev = g_jack_last;
     g_jack_last = now;
+    if (prev != now) cinder_set_jack(now);     // the USB-DAC page names the jack that plays
     balanced_amp_note(prev != now && now == CINDER_JACK_BTL);
     if (prev < 0) {                            // first read of the boot: seed only, never act
         char m[96];

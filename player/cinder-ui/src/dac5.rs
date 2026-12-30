@@ -1,99 +1,141 @@
-//! v0.5's USB-DAC panel (`docs/PLAN_v0.5.md` feature map: USB-DAC; the canvas board `ChoiceUsbDac`,
-//! B, owner 12-22): laid out as Now Playing, with the L and R level bars where the cover sits, then
-//! the format with the running time at its right and where the sound goes. Under the page's switches
-//! is the one round button. Drawn by [`crate::set5`] as [`crate::set5::Kind::Panel`] and
-//! [`crate::set5::Kind::Round`], in the theme's colours.
+//! v0.5's USB-DAC readout ("Reference DAC", 2026-12-30): what the computer sends, large, and under it
+//! what low latency counts. Drawn by [`crate::set5`] as [`crate::set5::Kind::Readout`], in the
+//! theme's colours; the page's own rows hold the output, the switch and Start or Stop.
+//!
+//! It shows only what is measured. Without low latency nothing counts the buffer or the losses, so
+//! there are no cells, not cells of 0.
 
 use crate::canvas::{Canvas, W};
 use crate::np5::Size;
-use crate::parts5::{self, Sign};
 use crate::text::{self, Family, FontSet, Weight};
 use crate::theme::Theme;
-use crate::widgets::{draw_fit, fill_rect, right, shrink, sty};
+use crate::widgets::{center, disc, fill_rect, right, shrink, sty};
 
-/// What the panel shows.
+/// One of low latency's figures ([`crate::usbdac::LlStats`]).
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct Panel {
-    pub on: bool,
-    /// The stream's format, or Ready.
-    pub title: String,
-    /// Where the sound goes, or what this is for.
-    pub sub: String,
-    /// The running time; empty while it is off.
+pub struct Cell {
+    pub name: String,
+    pub value: String,
+    /// Something was lost. Drawn reversed, not in a colour of its own: a theme's accent may be
+    /// green, and it means "live" everywhere else.
+    pub bad: bool,
+}
+
+/// What the readout shows.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Readout {
+    /// Sound is coming in: the dot is lit.
+    pub live: bool,
+    pub state: String,
+    /// The running time; empty before the first sound.
     pub time: String,
-    /// What was lost on the way, where that is known.
-    pub drops: String,
+    /// Over the large line: PCM or DSD, or nothing.
+    pub kind: String,
+    /// The large line: the rate, or that there is none yet.
+    pub main: String,
+    pub under: String,
+    /// Two to a line; none while nothing counts.
+    pub cells: Vec<Cell>,
 }
 
 const SIDE: i32 = 24;
-const BAR_H: i32 = 56;
 
-/// The meters' height: at least and at most. The page's spare room goes to them.
-pub const METERS: (i32, i32) = (220, 360);
-
-/// The round button, and the air over and under it.
-const ROUND: i32 = 92;
-pub const ROUND_H: i32 = ROUND + 24;
-
-/// The button's square target: x, y down its row, w.
-pub fn round_at() -> (i32, i32, i32) {
-    ((W as i32 - ROUND) / 2, 12, ROUND)
-}
-
-fn px(size: Size) -> (f32, f32, f32) {
-    match size {
-        Size::Big => (30.0, 21.0, 20.0),
-        Size::Huge => (36.0, 25.0, 24.0),
-    }
-}
-
-/// The words' height under the meters.
-pub fn words_h(size: Size) -> i32 {
-    match size {
-        Size::Big => 82,
-        Size::Huge => 96,
-    }
-}
-
-/// Draw the panel at `y` on screen, its meters `h` tall.
-pub fn draw(c: &mut Canvas, t: &Theme, f: &FontSet, size: Size, (y, h): (i32, i32), v: &Panel) {
-    let w = W as i32 - 2 * SIDE;
-    fill_rect(c, 0, y, W as i32, h, t.panel);
-    // ponytail: v0.5 has no live sample source for UAC audio, so the bars always rest flat in the
-    // line colour; levels (-60..0 dB) need a device test of a tap on the PCM.
-    let gap = (h - 2 * BAR_H) / 3;
-    let bars = [("L", y + gap), ("R", y + 2 * gap + BAR_H)];
-    let small = sty(Family::Mono, Weight::Regular, 16.0, t.faint, 0.08);
-    for (name, by) in bars {
-        text::draw(c, f, SIDE as f32, (by + BAR_H / 2 + 6) as f32, name, &small);
-        fill_rect(c, SIDE + 30, by, w - 30, BAR_H, t.line);
-    }
-    if !v.drops.is_empty() {
-        let base = (y + h - 14) as f32;
-        right(c, f, (SIDE + w) as f32, base, &v.drops, &small);
-    }
-
-    let (tp, sp, mp) = px(size);
-    let edge = (SIDE + w) as f32;
-    let base = (y + h) as f32 + tp * 1.25;
-    let mono = sty(Family::Mono, Weight::Regular, mp, t.dim, 0.0);
-    right(c, f, edge, base, &v.time, &mono);
-    let end = match v.time.is_empty() {
-        true => edge,
-        false => edge - text::measure(f, &v.time, &mono) - 14.0,
+/// The readout's height: at least and at most. The page's spare room goes to it.
+pub fn height(size: Size, v: &Readout) -> (i32, i32) {
+    let least = match (size, v.cells.is_empty()) {
+        (_, true) => 240,
+        (Size::Big, false) => 340,
+        (Size::Huge, false) => 344,
     };
-    let st = sty(Family::Sans, Weight::ExtraBold, tp, t.ink, 0.0);
-    let st = shrink(f, &v.title, &st, end - SIDE as f32);
-    draw_fit(c, f, SIDE as f32, base, &v.title, &st, end);
-    let st = sty(Family::Sans, Weight::Regular, sp, t.dim, 0.0);
-    let st = shrink(f, &v.sub, &st, w as f32);
-    draw_fit(c, f, SIDE as f32, base + sp * 1.55, &v.sub, &st, edge);
+    (least, 640)
 }
 
-/// The round button in the row at `y`: Play starts it, Stop ends it.
-pub fn round(c: &mut Canvas, t: &Theme, y: i32, on: bool) {
-    let (x, oy, d) = round_at();
-    let sign = if on { Sign::Stop } else { Sign::Play };
-    let mid = (y + oy + d / 2) as f32;
-    parts5::play(c, t, x + d / 2, mid, d, d as f32 * 0.42, sign);
+/// Draw the readout at `y` on screen, `h` tall.
+pub fn draw(c: &mut Canvas, t: &Theme, f: &FontSet, size: Size, (y, h): (i32, i32), v: &Readout) {
+    let big = size == Size::Big;
+    let (sp, main, cap, val, cell) = match big {
+        true => (22.0, 60.0, 19.0, 32.0, 86),
+        false => (26.0, 64.0, 22.0, 36.0, 92),
+    };
+    let (left, edge) = (SIDE, W as i32 - SIDE);
+    let mid = (W / 2) as f32;
+
+    // The state, and how long.
+    let base = y + if big { 32 } else { 36 };
+    let d = if big { 14 } else { 16 };
+    let dot = base - (sp * 0.35) as i32;
+    let col = if v.live { t.acc } else { t.faint };
+    disc(c, left + d / 2, dot, d as u32, col);
+    let st = sty(
+        Family::Sans,
+        Weight::SemiBold,
+        sp,
+        if v.live { t.ink } else { t.dim },
+        0.0,
+    );
+    text::draw(c, f, (left + d + 10) as f32, base as f32, &v.state, &st);
+    let mono = sty(Family::Mono, Weight::Regular, sp - 1.0, t.dim, 0.0);
+    right(c, f, edge as f32, base as f32, &v.time, &mono);
+
+    // The format, in the middle of what is left over the counts.
+    let grid = v.cells.len().div_ceil(2) as i32 * cell + if v.cells.is_empty() { 0 } else { 8 };
+    let (top, foot) = (base + 8, y + h - grid);
+    let words = sty(Family::Sans, crate::look::title_weight(), main, t.ink, 0.0);
+    let words = shrink(f, &v.main, &words, (edge - left) as f32);
+    let kind = sty(Family::Mono, Weight::Regular, cap, t.dim, 0.14);
+    let under = sty(Family::Sans, Weight::Regular, sp + 2.0, t.dim, 0.0);
+    let under = shrink(f, &v.under, &under, (edge - left) as f32);
+    let rest = words.size + under.size * 1.5;
+    // No room for a line of its own: beside the bits.
+    let tight = rest + cap * 1.3 + 20.0 > (foot - top) as f32;
+    let joined = format!("{}, {}", v.kind, v.under);
+    let (kh, low) = match v.kind.is_empty() {
+        true => (0.0, &v.under),
+        false if tight => (0.0, &joined),
+        false => (cap * 1.3, &v.under),
+    };
+    let block = kh + rest;
+    let mut b = top as f32 + ((foot - top) as f32 - block) / 2.0;
+    if kh > 0.0 {
+        center(c, f, mid, (b + cap * 0.8).round(), &v.kind, &kind);
+        b += kh;
+    }
+    let mb = (b + words.size * 0.84).round();
+    center(c, f, mid, mb, &v.main, &words);
+    b += words.size;
+    center(c, f, mid, (b + under.size * 1.1).round(), low, &under);
+
+    // The counts, two by two under a rule.
+    crate::parts5::row_rule(c, t, 0, y + h - 1, W as i32);
+    if v.cells.is_empty() {
+        return;
+    }
+    fill_rect(c, left, foot, edge - left, 1, t.line);
+    let name = sty(Family::Sans, Weight::Regular, cap, t.dim, 0.0);
+    let col_w = (edge - left) / 2;
+    for (k, it) in v.cells.iter().enumerate() {
+        let (cx, cy) = (
+            left + (k as i32 % 2) * col_w,
+            foot + 6 + (k as i32 / 2) * cell,
+        );
+        text::draw(
+            c,
+            f,
+            cx as f32,
+            (cy + if big { 27 } else { 29 }) as f32,
+            &it.name,
+            &name,
+        );
+        let vb = (cy + if big { 66 } else { 72 }) as f32;
+        let mut st = sty(Family::Sans, Weight::Bold, val, t.ink, 0.0);
+        if it.bad {
+            let w = text::measure(f, &it.value, &st) as i32 + 20;
+            let bh = val as i32 + 4;
+            fill_rect(c, cx, vb as i32 - (val * 0.86) as i32 - 3, w, bh, t.ink);
+            st.color = t.bg;
+            text::draw(c, f, (cx + 10) as f32, vb, &it.value, &st);
+        } else {
+            text::draw(c, f, cx as f32, vb, &it.value, &st);
+        }
+    }
 }

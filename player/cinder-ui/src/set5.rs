@@ -113,11 +113,8 @@ pub enum Kind {
     /// FM radio's readout and dial ([`crate::fm5`]), the full width. A tap is the row;
     /// [`crate::fm5::hit`] says which part.
     Tuner(crate::fm5::Tuner),
-    /// USB-DAC's panel where the cover sits ([`crate::dac5`]), the full width. Shows only.
-    Panel(crate::dac5::Panel),
-    /// The page's one round button, in its middle: Play, or Stop while it is `true`. The button is
-    /// `Opt(i, 0)`; the rest of its row is nothing.
-    Round(bool),
+    /// USB-DAC's readout ([`crate::dac5`]), the full width. Shows only.
+    Readout(crate::dac5::Readout),
     /// A value between − (`Opt(i, 0)`) and + (`Opt(i, 1)`), with no label ([`crate::playfor5`]).
     Stepper(String),
     /// Values side by side, each between its − and its + ([`crate::step5`]): value `j`'s are
@@ -591,20 +588,16 @@ fn layout(f: &FontSet, t: &Theme, size: Size, rows: &[Row], transport: bool, tig
             continue;
         }
         // Drawn whole by their own files: the height, the target, and the part that grows (USB-DAC's
-        // meters) with the most it takes.
+        // readout) with the most it takes.
         let drawn = match &r.kind {
             Kind::Tuner(_) => Some((crate::fm5::height(size), vec![], (CHIP_H, 0))),
-            Kind::Panel(_) => {
-                let meters = crate::dac5::METERS;
-                Some((meters.0 + crate::dac5::words_h(size), vec![], meters))
+            Kind::Readout(v) => {
+                let h = crate::dac5::height(size, v);
+                Some((h.0, vec![], h))
             }
             Kind::Accents(v, _) => {
                 use crate::accent5::{cells, height, CELL_H};
                 Some((height(v.len()), cells(v.len()), (CELL_H, 0)))
-            }
-            Kind::Round(_) => {
-                let b = crate::dac5::round_at();
-                Some((crate::dac5::ROUND_H, vec![b], (b.2, 0)))
             }
             _ => None,
         };
@@ -817,7 +810,7 @@ fn layout(f: &FontSet, t: &Theme, size: Size, rows: &[Row], transport: bool, tig
     }
 }
 
-/// A page with few tiles and room under them: its tiles (or USB-DAC's meters) grow into it, so
+/// A page with few tiles and room under them: its tiles (or USB-DAC's readout) grow into it, so
 /// nothing is left empty.
 fn grow(rows: &mut [Laid1], y: &mut i32, room: i32) {
     let spare = room - *y;
@@ -953,7 +946,7 @@ pub fn rows_hit(rows: &[Row], l: &Laid, x: i32, cy: i32) -> Option<SetHit> {
         | Kind::Slider(..)
         | Kind::Note
         | Kind::Hero(_)
-        | Kind::Panel(_)
+        | Kind::Readout(_)
         | Kind::Total
         | Kind::Bar(..) => None,
         Kind::Pick(..)
@@ -966,7 +959,6 @@ pub fn rows_hit(rows: &[Row], l: &Laid, x: i32, cy: i32) -> Option<SetHit> {
         | Kind::Icons(..)
         | Kind::Stepper(_)
         | Kind::Step(_)
-        | Kind::Round(_)
         | Kind::Actions(_)
         | Kind::Tiles(..) => r
             .opts
@@ -1054,12 +1046,8 @@ pub fn draw_rows(
                 crate::accent5::draw(c, t, f, size, y, (&r.label, &r.sub), v, *sel);
                 continue;
             }
-            Kind::Panel(v) => {
+            Kind::Readout(v) => {
                 crate::dac5::draw(c, t, f, size, (y, at.opt_h), v);
-                continue;
-            }
-            Kind::Round(on) => {
-                crate::dac5::round(c, t, y, *on);
                 continue;
             }
             Kind::Stepper(_) | Kind::Total | Kind::Actions(_) => {

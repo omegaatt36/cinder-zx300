@@ -49,11 +49,13 @@
 25 MS	25 毫秒
 3 dB	3 dB
 3 on	已开 3 项
+3.5 mm jack	3.5 mm 插孔
 30 days	30 天
 30 min	30 分钟
 30 s	30 秒
 4 SECONDS	4 秒
 4 seconds a song	每首 4 秒
+4.4 mm jack	4.4 mm 插孔
 48 dB	48 dB
 5 stars	5 星
 60 MS	60 毫秒
@@ -117,6 +119,7 @@ AUDIO STOPPED — RESTART	音频已停止，请重启
 AUDIO STOPPED — RESTARTING	音频已停止，正在重启
 AUTO	自动
 About	关于
+About 50 ms	约 50 毫秒
 About 50 ms, jack only.	约 50 毫秒，仅耳机插孔。
 Accent	强调色
 Accounts	账户
@@ -656,8 +659,6 @@ From Track information and album pages	从“曲目信息”和专辑页面
 From a computer. A charger only charges	连接电脑时；充电器仅充电
 From the PC	来自电脑
 From the bottom: the Shelf	从底部向上：打开书签架
-From the computer to	从电脑到
-From the computer to the headphone jack	从电脑到耳机插孔
 From the internet; keeps your time zone	取自网上，保留时区
 From {peer}	来自 {peer}
 From {time}	从 {time} 开始
@@ -879,7 +880,6 @@ Looking…	正在搜索…
 Looks for a newer Cinder each time the player joins a network	播放器每次连上 Wi-Fi 时查找更新的 Cinder
 Lounge	休闲
 Low latency	低延迟
-Low latency changes while USB-DAC is off	请在 USB-DAC 关闭时更改低延迟
 Low latency plays on the headphone jack	低延迟从耳机插孔播放
 Lyrics	歌词
 Lyrics button	歌词按钮
@@ -1099,6 +1099,7 @@ Nothing matches.	没有匹配结果。
 Nothing on the player changed	播放器上没有改动
 Nothing paired yet	尚未配对设备
 Nothing playing	尚未播放
+Nothing plugged in	未插入耳机
 Nothing saved yet. Save the sound you have now.	暂无预设，可保存当前声音设置。
 Nothing to pin here	此处没有可固定的内容
 Nothing to shuffle	没有可随机播放的曲目
@@ -1182,6 +1183,7 @@ Over music needs Wampy installed (install.md, "mono"). On its own, and over USB-
 Over the cover	覆盖在封面上
 Over voltage	电压过高
 Overheat	过热
+Overruns	数据过多
 PACKED	紧凑
 PAIR	配对
 PAIR NEW	配对新设备
@@ -1250,6 +1252,7 @@ Phones and computers can send music here	可从手机和电脑向此播放器发
 Phones forgotten	已移除配对的手机
 Physical buttons	实体按键
 Pick a song first	请先选择一首歌曲
+Pick this player on the computer	请在电脑上选择此播放器
 Pick up a song	拖起歌曲
 Picks the setting for where you are	根据你的环境选择设置
 Picture	图片
@@ -1744,6 +1747,7 @@ Storage	存储空间
 Storage is connected to your computer.	存储空间已连接到电脑。
 Storm	雷雨
 Stream	溪流
+Streaming	正在接收
 Strings	弦乐
 Studio	录音室
 Studio · Club · Concert Hall · Matrix	录音室 · 俱乐部 · 音乐厅 · 矩阵
@@ -1972,12 +1976,15 @@ UPDATED	更新
 USB    : {} ERRORS	USB    ：{} 个错误
 USB DRIVE	USB 存储
 USB Storage	USB 存储
+USB buffer	USB 缓冲
+USB errors	USB 错误
 USB mode	USB 模式
 USB storage	USB 存储
 USB-DAC	USB-DAC
 USB-DAC active	USB-DAC 已开启
 USB-DAC is off	USB-DAC 已关闭
 UTC: the player keeps no time zone	UTC · 设备不保存时区
+Underruns	数据过少
 Undo	撤销
 Unknown	未知
 Unknown album	未知专辑
@@ -2058,11 +2065,11 @@ WEP networks are not supported	不支持 WEP 无线网络
 WHERE IT IS	存放位置
 WORKING…	处理中…
 Wait for the update to finish	请等待更新完成
+Waiting	等待中
 Waiting for a device.	正在等待设备。
 Waiting for a phone	正在等待手机
 Waiting for the audio output	正在等待音频输出
 Waiting for the clock	等待时钟
-Waiting for the computer	正在等待电脑
 Waiting for the output.	正在等待输出。
 Wakes the player and plays at a time of day	在设定时间启动播放器并播放
 Wakes the player, even from sleep, and plays music or a sound	到时间自动开始播放音乐或声音，休眠时也可以
@@ -2136,7 +2143,6 @@ cinder_components.conf is missing: update from a computer this time	缺少 cinde
 dB	dB
 dB   ·   tap above or below the line	dB · 点按线条上方或下方
 drop	次中断
-drops	次中断
 each file, written on a PC by Flint or by Sony's	可在电脑上使用 Flint 或 Sony
 good	良好
 headphones if any are connected.	如连接了蓝牙耳机，也可经蓝牙输出。

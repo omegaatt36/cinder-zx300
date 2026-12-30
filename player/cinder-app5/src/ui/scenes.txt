@@ -16,9 +16,9 @@ big-usb c363fc73ae438f98
 big-fm ed83fc5b1b24f183
 big-fm-part ed83fc5b1b24f183
 big-fm-end ed83fc5b1b24f183
-big-usbdac 19c160b5cb52937a
-big-usbdac-part 19c160b5cb52937a
-big-usbdac-end 19c160b5cb52937a
+big-usbdac cf632b62eda3e873
+big-usbdac-part cf632b62eda3e873
+big-usbdac-end cf632b62eda3e873
 big-books 0725af7741706980
 big-books-part 0725af7741706980
 big-books-end 0725af7741706980
@@ -346,9 +346,9 @@ huge-usb 08b260aeb601f859
 huge-fm 6842d06248eea56c
 huge-fm-part 6842d06248eea56c
 huge-fm-end 6842d06248eea56c
-huge-usbdac 6f1ddd8f6b4c71c4
-huge-usbdac-part 6f1ddd8f6b4c71c4
-huge-usbdac-end 6f1ddd8f6b4c71c4
+huge-usbdac 67bc720f089c1aae
+huge-usbdac-part 67bc720f089c1aae
+huge-usbdac-end 67bc720f089c1aae
 huge-books 2a24774698f593be
 huge-books-part 2a24774698f593be
 huge-books-end 2a24774698f593be
