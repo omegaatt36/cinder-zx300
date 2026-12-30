@@ -1485,48 +1485,83 @@ fn settings(
         note("Up Next plays on the speaker. The volume buttons set its volume."),
         row("Look again", "", Kind::Button(Chip::Off)),
     ];
-    // USB-DAC: the panel, Output, Low latency and the round button, as `cinder-app5`'s usbdac builds.
-    let dac = |on: bool, title: &str, sub: &str, (time, drops): (&str, &str), bt: bool| {
-        let panel = cinder_ui::dac5::Panel {
-            on,
-            title: title.into(),
-            sub: sub.into(),
-            time: time.into(),
-            drops: drops.into(),
+    // USB-DAC as `cinder-app5`'s usbdac builds it: the readout over how it is set, or the switches.
+    use cinder_ui::dac5::{Cell, Readout};
+    let fact = |l: &str, v: &str| row(l, "", Kind::Info(v.into()));
+    let opens = |l: &str, v: &str| row(l, "", Kind::Nav(v.into()));
+    let readout = |lines: [&str; 4], time: &str, counts: Option<[u32; 3]>| {
+        let cell = |name: &str, value: String, bad| Cell {
+            name: name.into(),
+            value,
+            bad,
         };
-        let out = vec!["Headphone jack".into(), "Bluetooth".into()];
-        vec![
-            row("", "", Kind::Panel(panel)),
-            row("", "", Kind::Pick(out, bt as usize)),
-            row(
-                "Low latency",
-                "About 50 ms, jack only.",
-                Kind::Toggle(false),
-            ),
-            row("", "", Kind::Round(on)),
-        ]
+        let mut cells = vec![];
+        if let Some([usb, over, under]) = counts {
+            cells.push(cell("USB buffer", "4.1 ms".into(), false));
+            for (name, n) in [
+                ("USB errors", usb),
+                ("Overruns", over),
+                ("Underruns", under),
+            ] {
+                cells.push(cell(name, n.to_string(), n > 0));
+            }
+        }
+        let v = Readout {
+            live: !time.is_empty(),
+            state: lines[0].into(),
+            time: time.into(),
+            kind: lines[1].into(),
+            main: lines[2].into(),
+            under: lines[3].into(),
+            cells,
+        };
+        row("", "", Kind::Readout(v))
     };
-    let usbdac = dac(
-        true,
-        "96 kHz, 24 bit",
-        "From the computer to the headphone jack",
-        ("0:12:36", "0 drops"),
-        false,
-    );
-    let usbdac_ready = dac(
-        false,
-        "Ready",
-        "Plays your computer’s sound",
-        ("", ""),
-        false,
-    );
-    let usbdac_bt = dac(
-        true,
-        "48 kHz, 24 bit",
-        "From the computer to WH-1000XM5",
-        ("0:03:02", ""),
-        true,
-    );
+    let stop = || row("Stop", "", Kind::Button(Chip::Off));
+    let low = |rate: &str, counts| {
+        let v = readout(
+            ["Streaming", "PCM", rate, "24 bit"],
+            "0:12:36",
+            Some(counts),
+        );
+        let (out, ll) = (
+            fact("Output", "4.4 mm jack"),
+            fact("Low latency", "About 50 ms"),
+        );
+        vec![v, out, ll, stop()]
+    };
+    let usbdac = low("44.1 kHz", [0, 0, 0]);
+    let usbdac_lost = low("96 kHz", [1, 0, 3]);
+    let usbdac_ready = [
+        readout(
+            ["Off", "", "Ready", "Plays your computer’s sound"],
+            "",
+            None,
+        ),
+        row(
+            "",
+            "",
+            Kind::Pick(vec!["Headphone jack".into(), "Bluetooth".into()], 0),
+        ),
+        row("Low latency", "About 50 ms, jack only.", Kind::Toggle(true)),
+        row("Start", "", Kind::Button(Chip::On)),
+    ];
+    let usbdac_wait = [
+        readout(
+            ["On", "", "Waiting", "Pick this player on the computer"],
+            "",
+            None,
+        ),
+        opens("Output", "Nothing plugged in"),
+        fact("Low latency", "Off"),
+        stop(),
+    ];
+    let usbdac_bt = [
+        readout(["Streaming", "PCM", "48 kHz", "24 bit"], "0:03:02", None),
+        opens("Output", "WH-1000XM5"),
+        fact("Low latency", "Off"),
+        stop(),
+    ];
     // The Bluetooth receiver, as `cinder-app5`'s receiver builds it: the switch, one card (or the
     // pairing question), the codec and the way to Sony's own.
     let receiver = |on: bool, card: &[(&str, &str)], pair: bool| {
@@ -2114,6 +2149,8 @@ fn settings(
         ("usbdac", "USB-DAC", &usbdac[..]),
         ("usbdac-ready", "USB-DAC", &usbdac_ready[..]),
         ("usbdac-bt", "USB-DAC", &usbdac_bt[..]),
+        ("usbdac-lost", "USB-DAC", &usbdac_lost[..]),
+        ("usbdac-wait", "USB-DAC", &usbdac_wait[..]),
         ("receiver", "Receiver", &receiver_off[..]),
         ("receiver-wait", "Receiver", &receiver_wait[..]),
         ("receiver-pair", "Receiver", &receiver_pair[..]),
@@ -2154,7 +2191,9 @@ fn settings(
             | "clock" | "controls" | "database" | "library" | "storage" | "system" => {
                 set5::settings(f, t, size, rows)
             }
-            _ if name.starts_with("updates") => set5::settings(f, t, size, rows),
+            _ if name.starts_with("updates") || name.starts_with("usbdac") => {
+                set5::settings(f, t, size, rows)
+            }
             _ => set5::lay(f, t, size, rows),
         };
         let none = Default::default();

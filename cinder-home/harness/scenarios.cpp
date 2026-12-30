@@ -1369,6 +1369,9 @@ static void s_jack_balanced_unplug(void) {
 
     check_range(cinder_harness_first_ms("cinder_audio_pause"), 60000, 63000,
                 "paused within a couple of seconds of the 4.4 mm plug coming out");
+    check_eq(cinder_harness_count("cinder_set_jack"), 2, "the UI is told of the jack once a change, not once a second");
+    check_eq(cinder_harness_arg("cinder_set_jack", 0), 2, "…the balanced one first");
+    check_eq(cinder_harness_arg("cinder_set_jack", 1), 0, "…then neither");
 }
 
 // A 3.5 mm plug pulled while the balanced one is in reads 0 on the shared switch. Nothing stops, and the
@@ -2681,6 +2684,7 @@ static void s_usb_dac_tells_the_format(void) {
     const int n = cinder_harness_count("cinder_set_usb_dac_format");
     check_eq(cinder_harness_arg("cinder_set_usb_dac_format", 0), 0, "…with a rate of 0");
     check_eq(cinder_harness_arg("cinder_set_usb_dac_format", n - 1), 48000, "and then what the computer sends");
+    check_eq(cinder_harness_arg("cinder_set_usb_dac_kind", n - 1), 1, "…and that it is PCM");
 }
 
 // Low latency: llusbdac plays the computer's stream itself, so Sony's player never reports one. It

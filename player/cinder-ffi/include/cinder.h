@@ -975,6 +975,12 @@ int  cinder_get_profile_output(void);
    (from Sony's stream_info_t, the three words GetStatus fills in). rate 0 = not streaming, which
    clears the panel back to its generic line. Sets state only, raises no action. */
 void cinder_set_usb_dac_format(unsigned rate, unsigned bits, unsigned chans);
+/* stream_info_t's first word, sent beside it: 0 none, 1 PCM, 2 DSD, 3 DSD in PCM frames (DoP). Only 0
+   and 1 have been seen on a player; the names are Sony's own (RE_findings.md, E_usbdac_ldac). */
+void cinder_set_usb_dac_kind(unsigned kind);
+/* Which headphone jack has a plug in, on every change: jack_edge.h's route, 0 neither, 1 the 3.5 mm
+   one, 2 the balanced one. Sets state only. */
+void cinder_set_jack(int route);
 
 /* What is making the sound when it is not the library, once a second: Now Playing shows it and
  * the transport keys go to it. `playing` 0 while that source is paused. */

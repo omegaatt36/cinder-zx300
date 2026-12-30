@@ -25,6 +25,9 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
 - **The USB-DAC page and Now Playing say what the computer sends.** Playing to the headphone jack, they could go on
   saying "Waiting for the computer" with music on: with low latency always, and without it whenever the computer
   started to play after Start. *Covered by tests; low latency device-verified on an NW-ZX300, the other not.*
+- **The USB-DAC page is a readout now.** The rate and bit depth the computer sends are large, in place of level bars
+  that never moved. With low latency it also shows the USB buffer, USB errors, overruns and underruns, and a count
+  that is not 0 stands out. Output names the jack that plays, 3.5 or 4.4 mm. *Covered by tests; device-unverified.*
 
 ## [0.5.0] — 2026-12-25
 

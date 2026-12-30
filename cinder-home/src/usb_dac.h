@@ -326,9 +326,12 @@ static bool g_uac_want_jack = false;   // route fell back to the jack; waiting f
 // the logs of an NW-ZX300, 2026-12-28 to 12-29) reached the jack with the page still waiting for it.
 // Guarded on the freq word looking like Hz: if it turns out to be an enum we have not decoded, the
 // page says it is waiting rather than printing "0.0 kHz". Channels are not in stream_info_t, so
-// nothing is claimed about them.
+// nothing is claimed about them. DSD's own rates go up to DSD512; no such stream has been seen yet
+// (DEVICE-UNVERIFIED), and one left out here would read as no stream at all.
 static void uac_publish_format(const unsigned* si) {
-    cinder_set_usb_dac_format(si[0] && si[1] >= 8000 && si[1] <= 384000 ? si[1] : 0, si[2], 0);
+    const unsigned most = si[0] == 1 ? 384000 : 24576000;
+    cinder_set_usb_dac_kind(si[0]);
+    cinder_set_usb_dac_format(si[0] && si[1] >= 8000 && si[1] <= most ? si[1] : 0, si[2], 0);
 }
 
 // Returns false if the client could not be built; caller logs. Never throws out.

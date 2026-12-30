@@ -11,7 +11,7 @@ use std::borrow::Cow;
 pub(super) struct SetPage {
     pub title: Cow<'static, str>,
     pub rows: Vec<set5::Row>,
-    /// A Settings page: laid out with no playing bar.
+    /// A Settings page, or USB-DAC's, which says what plays itself: laid out with no playing bar.
     pub settings: bool,
 }
 
@@ -90,7 +90,7 @@ impl Ui {
         Some(SetPage {
             title,
             rows,
-            settings: matches!(self.screen, Screen::Settings(_)),
+            settings: matches!(self.screen, Screen::Settings(_) | Screen::UsbDac),
         })
     }
 
