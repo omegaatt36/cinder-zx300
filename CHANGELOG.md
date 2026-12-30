@@ -22,6 +22,9 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
 - **USB-DAC ends ten seconds after its cable is pulled** ([#82](https://github.com/superwilso/Cinder/issues/82)).
   Without Stop it stayed on with no computer, and the player never slept. After a longer break, press Start again.
   *Covered by tests; device-verified on an NW-ZX300, not run on an A50.*
+- **The USB-DAC page and Now Playing say what the computer sends.** Playing to the headphone jack, they could go on
+  saying "Waiting for the computer" with music on: with low latency always, and without it whenever the computer
+  started to play after Start. *Covered by tests; low latency device-verified on an NW-ZX300, the other not.*
 
 ## [0.5.0] — 2026-12-25
 
