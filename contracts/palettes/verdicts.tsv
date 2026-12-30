@@ -3,6 +3,7 @@
 # (crates/flint-core/src/palette.rs) both hold their copy to this file word for word.
 Two Words.palette	`two words` cannot be a palette name: use lowercase letters, digits, - and _ (at most 32)
 cinder.palette	`cinder` is the built-in palette — rename the file
+flexoki.palette	ok
 half-accent.palette	an accent of its own needs all six accent keys — missing day.accent_ink, day.row_select, night.accent, night.row_select
 lines.palette	line 3: expected `key = value`
 lines.palette	line 4: `day.bg` wants a colour like #1a2b3c, got `#12345`

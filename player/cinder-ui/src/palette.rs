@@ -419,10 +419,11 @@ pub fn builtins() -> Vec<Palette> {
 
 /// The files those palettes are read from, and Cinder's own (the one `builtins` leaves out).
 pub const CINDER_SOURCE: &str = include_str!("../palettes/cinder.palette");
-pub const SOURCES: [(&str, &str); 3] = [
+pub const SOURCES: [(&str, &str); 4] = [
     ("paper", include_str!("../palettes/paper.palette")),
     ("slate", include_str!("../palettes/slate.palette")),
     ("sony", include_str!("../palettes/sony.palette")),
+    ("flexoki", include_str!("../palettes/flexoki.palette")),
 ];
 
 // ── The folder ──────────────────────────────────────────────────────────────────────────────
@@ -554,7 +555,7 @@ mod tests {
 
     #[test]
     fn every_shipped_palette_loads() {
-        assert_eq!(builtins().len(), 3);
+        assert_eq!(builtins().len(), 4);
         ok("slate", SLATE);
         assert!(
             ok("paper", PAPER).tokens.accent.is_some(),

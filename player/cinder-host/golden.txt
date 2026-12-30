@@ -403,8 +403,8 @@ ba65c6d8b3797545 uiscale_140_upnext
 c9c0c9739e1efc0c uiscale_140_receiver_aac
 bf7de14b1d9f55bc uiscale_140_receiver_sbc
 180ee14e0a4af5e7 uiscale_140_settings_bottom
-2846dc7095e27062 palette_picker_100
-8fd556c2b764bb68 palette_picker_140
+f3bc3a58baab180d palette_picker_100
+01cd6b9d7a551012 palette_picker_140
 f2d4d0ca72cf7a6c viz_0_bars
 c7c233dbfd16bdae viz_1_ribbon
 9bfe32967c88b0d5 viz_2_line

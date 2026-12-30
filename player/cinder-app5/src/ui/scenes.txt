@@ -126,7 +126,7 @@ big-settings-about eabde0b621480511
 big-settings-about-part eabde0b621480511
 big-settings-about-end eabde0b621480511
 big-settings-licences 9adef1883dfcf6aa
-big-settings-licences-part 43c003dec879b7c4
+big-settings-licences-part 7e11e072692e9f46
 big-settings-licences-end 0015d77e20db1eea
 big-settings-device 7cee670153b8ee9f
 big-settings-device-part ab720e6c3c09164a
@@ -152,9 +152,9 @@ big-settings-themesnight-end e2d9ae21827d84f6
 big-settings-accent c9db6394e0c3ea04
 big-settings-accent-part c9db6394e0c3ea04
 big-settings-accent-end c9db6394e0c3ea04
-big-settings-colours 3a69b264d065dbcc
-big-settings-colours-part 6c0948e81f0e8fd6
-big-settings-colours-end 6c0948e81f0e8fd6
+big-settings-colours d8ffb0439195b434
+big-settings-colours-part 8566073d628fb2be
+big-settings-colours-end 8566073d628fb2be
 big-settings-adjust b95323fdfb315539
 big-settings-adjust-part 43325ea7600eeb95
 big-settings-adjust-end 0e8ae55a582d7ee6
@@ -456,7 +456,7 @@ huge-settings-about 6436166e2cf18aac
 huge-settings-about-part 6436166e2cf18aac
 huge-settings-about-end 6436166e2cf18aac
 huge-settings-licences 57eac6ce982407cc
-huge-settings-licences-part 67412b9e4f49b0cb
+huge-settings-licences-part bd48b2926f45b6c7
 huge-settings-licences-end 5abde07ae4304af4
 huge-settings-device e62a580aad593a35
 huge-settings-device-part 8f4bf991ab17e8e2
@@ -482,9 +482,9 @@ huge-settings-themesnight-end 043a07caa8afd653
 huge-settings-accent 1c2454bf19913d5f
 huge-settings-accent-part 1c2454bf19913d5f
 huge-settings-accent-end 1c2454bf19913d5f
-huge-settings-colours d7f7a049d3a740eb
-huge-settings-colours-part ef1e5d5ecf231742
-huge-settings-colours-end ef1e5d5ecf231742
+huge-settings-colours d18e0534c4a40f3c
+huge-settings-colours-part 461bc20d0274ea95
+huge-settings-colours-end 461bc20d0274ea95
 huge-settings-adjust a95dbde912757ba5
 huge-settings-adjust-part 61b4a095b3e54a02
 huge-settings-adjust-end 99d6044abe88c63b

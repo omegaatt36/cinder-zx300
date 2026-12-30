@@ -48,6 +48,7 @@ PARTS = [
      "OFL-1.1"),
     ("Nunito", "player/cinder-ui/assets/fonts/Nunito-OFL.txt", "OFL-1.1"),
     ("Pixelify Sans", "player/cinder-ui/assets/fonts/PixelifySans-OFL.txt", "OFL-1.1"),
+    ("The Flexoki palette", "player/cinder-ui/palettes/flexoki-LICENSE", "MIT", "Flexoki (palette)"),
 ]
 # The fonts for song names in other scripts, installer options like Wi-Fi: always listed.
 PARTS += [(s["family"], f"player/cinder-ui/assets/fonts/script/{s['notice']}", s["licence"])
