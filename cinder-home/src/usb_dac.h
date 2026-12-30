@@ -428,7 +428,7 @@ static void uac_listener_start() {
 static void uac_drain_format() {
     if (!g_uac_format_notify) return;
     g_uac_format_notify = 0;
-    if (cinder_get_usb_dac() == 0) return;          // left DAC mode in the meantime
+    if (g_uac_low_latency || cinder_get_usb_dac() == 0) return;          // left DAC mode in the meantime
     if (cinder_get_bt_route()) return;              // the bridge owns the capture PCM, not us
     clog_("usb-dac: host changed the stream format — (re)opening the render path");
     uac_render(true);
@@ -556,13 +556,14 @@ static void uac_poll_status() {
 // sat in `uac` while the UI read MASS STORAGE, and the only route back out was DAC-then-off.
 // llusbdac (the `llusbdac` component): tell the USB-DAC screen whether the module is installed and
 // whether it is in the kernel (only while low-latency DAC mode is on; release unloads it).
-static void llusbdac_publish() {
-    bool loaded = false;
+static void llusbdac_publish(bool started) {
+    bool loaded = started;
     if (FILE* m = std::fopen("/proc/modules", "r")) {
         char line[256];
         while (!loaded && std::fgets(line, sizeof line, m)) loaded = std::strncmp(line, "llusbdac ", 9) == 0;
         std::fclose(m);
     }
+    g_uac_low_latency = loaded && cinder_get_usb_dac();
     cinder_set_usb_dac_low_latency(
         ::access("/system/vendor/cinder/lib/modules/llusbdac.ko", R_OK) == 0 ? 1 : 0, loaded ? 1 : 0);
 }
