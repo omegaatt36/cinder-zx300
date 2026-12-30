@@ -17,7 +17,7 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
 ## [Unreleased]
 
 - **A Flexoki palette** in Settings ▸ Look ▸ Colours: the dark side of [Flexoki](https://stephango.com/flexoki) by
-  Steph Ango, with its green as the accent. *Covered by tests; device-unverified.*
+  Steph Ango, with its green as the accent. *Covered by tests; seen on an NW-ZX300 on the USB-DAC page only.*
 - **The player sleeps again after USB-DAC** ([#82](https://github.com/superwilso/Cinder/issues/82)). Once a computer
   had played through it, Cinder went on counting that as sound until a restart: no codec standby, no early suspend
   and no switching off when idle. *Covered by a test; device-verified on an NW-ZX300, not run on an A50.*
@@ -29,7 +29,8 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
   started to play after Start. *Covered by tests; low latency device-verified on an NW-ZX300, the other not.*
 - **The USB-DAC page is a readout now.** The rate and bit depth the computer sends are large, in place of level bars
   that never moved. With low latency it also shows the USB buffer, USB errors, overruns and underruns, and a count
-  that is not 0 stands out. Output names the jack that plays, 3.5 or 4.4 mm. *Covered by tests; device-unverified.*
+  that is not 0 stands out. Output names the jack that plays, 3.5 or 4.4 mm. *Covered by tests; low latency
+  device-verified on an NW-ZX300, the other not.*
 
 ## [0.5.0] — 2026-12-25
 
