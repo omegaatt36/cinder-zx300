@@ -16,17 +16,16 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
 
 ## [Unreleased]
 
+What this fork has on top of upstream's v0.5.0-rc5:
+
+- **The low-latency USB DAC on the NW-ZX300.** The install script takes the module built for the ZX300, copied to the
+  drive by hand, and refuses the A50's there. *Device-verified on one 64 GB player with Walkman One.*
+- **With low latency on, a pause at the computer no longer lets the player start to sleep.** The module keeps the
+  sound output open between songs, and it is not known whether the headphone amplifier comes back whole if it was put
+  to standby under it. Stop or pulling the cable lets the player sleep, as before. *Covered by tests;
+  device-unverified.*
 - **A Flexoki palette** in Settings ▸ Look ▸ Colours: the dark side of [Flexoki](https://stephango.com/flexoki) by
   Steph Ango, with its green as the accent. *Covered by tests; seen on an NW-ZX300 on the USB-DAC page only.*
-- **The player sleeps again after USB-DAC** ([#82](https://github.com/superwilso/Cinder/issues/82)). Once a computer
-  had played through it, Cinder went on counting that as sound until a restart: no codec standby, no early suspend
-  and no switching off when idle. *Covered by a test; device-verified on an NW-ZX300, not run on an A50.*
-- **USB-DAC ends ten seconds after its cable is pulled** ([#82](https://github.com/superwilso/Cinder/issues/82)).
-  Without Stop it stayed on with no computer, and the player never slept. After a longer break, press Start again.
-  *Covered by tests; device-verified on an NW-ZX300, not run on an A50.*
-- **The USB-DAC page and Now Playing say what the computer sends.** Playing to the headphone jack, they could go on
-  saying "Waiting for the computer" with music on: with low latency always, and without it whenever the computer
-  started to play after Start. *Covered by tests; low latency device-verified on an NW-ZX300, the other not.*
 - **The USB-DAC page is a readout now.** The rate and bit depth the computer sends are large, in place of level bars
   that never moved. With low latency it also shows the USB buffer, USB errors, overruns and underruns, and a count
   that is not 0 stands out. Output names the jack that plays, 3.5 or 4.4 mm. *Covered by tests; low latency
@@ -34,6 +33,47 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
 
 ## [0.5.0] — 2026-12-25
 
+- **A waiting Bluetooth Pair or Connect no longer fires around Receiver mode.** A Pair, a Connect or an NFC tap that
+  was waiting for the radio is dropped when Receiver mode starts, and all three are refused while it is on. Switching
+  Bluetooth on just before it no longer connects the last headphones into it. *Covered by tests; device-unverified.*
+- **A player whose model cannot be read is no longer taken for an NW-A50.** The installer, the faster kernel and the
+  survey want both the model number and the board to say A50; otherwise nothing is changed. They also read the
+  number Sony's kernel takes from the circuit board, so A50 firmware on another player is refused. Taking Cinder's
+  kernel out again works on any player. *Covered by tests; device-unverified.*
+- **Play DSD natively, switched off after the sound service took only half of the switch, gives back what the player
+  started with.** *Covered by tests; device-unverified.*
+- **NW-ZX300 on Walkman One, for testing.** The installer accepts it by model number and board, and leaves out what
+  is made for the A50's board or goes into Sony's services: the kernel, FM, Wi-Fi, the low-latency USB DAC, faster
+  start-up, AAC, SBC XQ, ATRAC and mono. The volume table stays the player's own. *Device-verified on one 64 GB
+  player, installed over adb; not with the installer, and not on stock firmware.*
+- **The ZX300's 4.4 mm jack.** Pulling its plug pauses, a 3.5 mm plug beside it changes nothing, and the linear
+  amplifier option leaves it alone. *Sound and the pause are device-verified; the rest is covered by tests.*
+- **Play DSD natively, switched off again, gives back what the player started with.** An A50 converts, as before; a
+  ZX300 that plays DSD natively by itself goes on doing so. *Device-verified on the 4.4 mm jack.*
+
+- **USB storage that cannot start now says why**, such as while FM is recording: before, the screen only went back.
+  *Covered by tests; device-unverified.*
+- **ReplayGain keeps the song's own level under Repeat one.** The second time round it could play at the next
+  song's gain. *Covered by tests; device-unverified.*
+- **The screen no longer stops when a playlist's cover pictures are listed from a slow card.** The list opens at
+  once and fills when the card answers. *Covered by tests; device-unverified.*
+- **The installer's player survey no longer says the faster kernel or the low-latency USB DAC fits a model they
+  were not built for.** Both are for the NW-A50 series; any other model reads DIFFERS. *Covered by tests.*
+- **The player sleeps again after USB-DAC** ([#82](https://github.com/superwilso/Cinder/issues/82)). Once a computer
+  had played through it, Cinder went on counting that as sound until a restart: no codec standby, no early suspend
+  and no switching off when idle. *Covered by a test; device-verified on an NW-ZX300, not run on an A50.*
+- **The player no longer goes to sleep while a computer plays through it at low latency or to Bluetooth.** Neither
+  counted as sound playing, so with a dark screen the headphone amplifier could be put to standby, the processor
+  could start to suspend, and off the charger the player could switch itself off. The low-latency half was found by
+  [@omegaatt36](https://github.com/omegaatt36). *Covered by tests; device-unverified.*
+- **The Cinder Themes website makes everything a theme can hold.** Pictures, buttons, sliders and reels by hand, the
+  pictures on the other screens, the Library's look and Now Playing on its side. Drop in a Winamp skin (`.wsz`) to get
+  a theme you can change, make a variation of a theme, or get all shared themes in one download. *Tested in Chromium;
+  not in Safari, Firefox or on a phone.*
+- **USB-DAC ends ten seconds after its cable is pulled** ([#82](https://github.com/superwilso/Cinder/issues/82)).
+  Without Stop it stayed on with no computer, and the player never slept. Plug the computer in again and
+  USB-DAC goes on by itself, unless you pressed Stop or played something on the player in between. *Covered by tests;
+  ending it is device-verified on an NW-ZX300, coming back is device-unverified.*
 - **A theme's own pictures can be on every screen, not only Now Playing.** New `skin.` lines dress the page, the
   header, buttons, chips, Shuffle, list rows, switches, sheets and the return bar
   ([`docs/THEME_PICTURES.md`](docs/THEME_PICTURES.md)). Themes without them look as before. *Covered by tests;
@@ -42,10 +82,11 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
   in Night** ([#83](https://github.com/superwilso/Cinder/issues/83)). The player keeps the last brightness over a
   restart, and nothing put it back. Day also returns to full after a restart in Night. *Covered by tests;
   device-unverified.*
-- **Audiobooks can be in the Library's Folders, two ways to try**
-  ([#76](https://github.com/superwilso/Cinder/issues/76)). Settings ▸ Library ▸ Audiobooks in Folders: *Play as
-  audiobooks* opens the book's page, in order and with your place kept; *Play as music* plays the files like any
-  folder, with Shuffle and Repeat. Off as before until you pick one. *Covered by tests; device-unverified.*
+- **Audiobooks are in the Library's Folders**
+  ([#76](https://github.com/superwilso/Cinder/issues/76)). Under Settings ▸ Library ▸ Audiobooks in Folders,
+  *Play as audiobooks* opens each book in order and keeps your place. *Play as music* follows Shuffle and Repeat.
+  *Off* hides books from Folders. With no saved choice, rc4 starts at *Off*. The next build defaults to
+  *Play as audiobooks*. *Library entry verified on a player. Folder playback tested on the host.*
 - **A new install has most options on:** Wi-Fi, AAC over Bluetooth, mono and soundscapes, search, audiobooks,
   previews, ATRAC and FM recording. Untick any, or start from *Only the basics*. The faster kernel, faster start-up,
   low-latency USB DAC and SBC XQ stay off unless ticked. An Update changes none of your choices. *Covered by tests;
@@ -58,6 +99,10 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
 - **A slow SD card no longer freezes Cinder when a song starts** with ReplayGain on, or in v0.4. Reading the song's
   tags could be cut off halfway after 8 seconds, and everything after it waited for good. It may take its time now.
   *Covered by a test; device-unverified.*
+- **SBC sound carries the right time** ([#73](https://github.com/superwilso/Cinder/issues/73)). Sony's software
+  stamps SBC packets with a clock four times too fast. Most headphones ignore that; it is probably why AirPods stay
+  silent on SBC and SBC XQ. Needs the *AAC over Bluetooth* or *SBC XQ* option installed. With thanks to MoonWalk, whose notes
+  pointed at it. *Covered by a test; device-unverified.*
 - **AAC on AirPods keeps playing after a pause or a skip** ([#73](https://github.com/superwilso/Cinder/issues/73)).
   AirPods refuse 44.1 kHz, and Sony's Bluetooth service then reports the refused rate as the link's from the second
   play on. Cinder believed it: the music ran too fast for a few seconds and stopped. The refusal is remembered now.
@@ -225,10 +270,11 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
   *Device-unverified.*
 - **A theme can set how large text is.** `size.text = 80` draws every screen at 80 % of the size picked on the
   player (70 to 100), and rows get lower with it, down to what a finger can hit. *Device-verified.*
-- **Five text sizes again.** The themes Cinder Tiny, Cinder Small and Cinder Medium come with the installer; with Big
-  and Huge they cover the sizes v0.4 had ([#78](https://github.com/superwilso/Cinder/issues/78)). *Device-unverified.*
-- **The big cover is back, as themes.** Nocturne Big and Terminal Big, both in the bundle, draw the cover from
-  edge to edge ([#78](https://github.com/superwilso/Cinder/issues/78)). *Device-unverified.*
+- **Three smaller text sizes** join Big and Huge ([#78](https://github.com/superwilso/Cinder/issues/78)).
+  With Size set to Big, open Settings ▸ Look ▸ Theme ▸ Cinder and try Tiny, Small or Medium.
+  [How variations work](docs/STYLES.md#variations-of-a-theme-v05). *Verified on the player in Now Playing at Big by day.*
+- **The big cover is back.** Choose Big under Nocturne or Terminal in the bundled themes
+  ([#78](https://github.com/superwilso/Cinder/issues/78)). *Edge-to-edge covers verified on the player at Big by day.*
 - **Big Art with fewer buttons in the bottom bar.** The theme Big Art Tidy, in the bundle, has Shuffle and Repeat
   beside the play buttons and the heart beside the title
   ([#78](https://github.com/superwilso/Cinder/issues/78)). *Device-verified.*
@@ -2029,8 +2075,8 @@ level the commit history supports; from `v0.1.6` onward, entries are written as 
 
 Releases 0.1.0 to 0.3.22: [`docs/CHANGELOG-0.1-0.3.md`](docs/CHANGELOG-0.1-0.3.md).
 
-[Unreleased]: https://github.com/superwilso/Cinder/compare/v0.5.0-rc1...HEAD
-[0.5.0]: https://github.com/superwilso/Cinder/compare/v0.4.6...v0.5.0-rc1
+[Unreleased]: https://github.com/superwilso/Cinder/compare/v0.5.0-rc4...HEAD
+[0.5.0]: https://github.com/superwilso/Cinder/compare/v0.4.6...v0.5.0-rc4
 [0.4.6]: https://github.com/superwilso/Cinder/compare/v0.4.5...v0.4.6
 [0.4.5]: https://github.com/superwilso/Cinder/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/superwilso/Cinder/compare/v0.4.3...v0.4.4

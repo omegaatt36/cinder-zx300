@@ -332,30 +332,38 @@ fi
 # `ro.model.number` as the player's own: NW-A50Series on an A55, NW-A30Series on an A36 (the first
 # A30 survey, #68). The A30 runs Cinder for testing without the two parts built for the A50's board:
 # the `kernel` option (its I2C layout differs: the codec sits on bus 2) and `llusbdac` (made for
-# the A50's USB setup). Anything else is refused before a single write.
+# the A50's USB setup). Anything else is refused before a single write. An A50 is the model number
+# NW-A50Series on BBDMP5 (stock) or BBDMP2 (Walkman One, analysis/RE_walkmanone_extract.md); both
+# have to be read and agree, so an unread or contradictory player gets nothing built for the A50.
 #
-# THE ZX300 (this fork; installed on one, with Walkman One). Its model number must come with a board name a ZX300 can
-# have. MEASURED 2026-12-28 on one 64 GB ZX300 with Walkman One: `NW-ZX300Series`, board BBDMP2, and
-# a kernel configured for BBDMP3. A stock ZX300 has not been read; BBDMP3 is what musicOS documents
-# for the stock ZX300A. Walkman One puts BBDMP2 on an A50 as well, so the board can rule a player out
-# but cannot tell a ZX300 from an A50 there: the model number does that.
-# A missing model number is an A50 only when the board is the A50's own, BBDMP5. Upstream takes every
-# player without one as an A50; here that guess could put the A50's kernel on a ZX300.
+# THE ZX300, for testing. MEASURED 2026-12-28 on one 64 GB ZX300 with Walkman One: model number
+# `NW-ZX300Series`, board BBDMP2, a kernel configured for BBDMP3. A stock ZX300 has not been read;
+# BBDMP3 is what musicOS's notes give for the ZX300A. Walkman One puts BBDMP2 on other models too (the
+# A36 above), so the board can rule a player out and cannot name one: both have to agree here.
 # >>> model-block — cinder-home/tools/test_model.sh runs these lines as they are
 MODEL_NUMBER="$("$BB" sed -n 's/^ro\.model\.number=//p' /system/build.prop 2>/dev/null | "$BB" head -1 | "$BB" tr -cd 'A-Za-z0-9-')"
 BOARD="$("$BB" sed -n 's/^ro\.product\.board=//p' /system/build.prop 2>/dev/null | "$BB" head -1 | "$BB" tr -cd 'A-Za-z0-9_')"
 case "$MODEL_NUMBER:$BOARD" in
     NW-ZX300Series:BBDMP3_linux|NW-ZX300Series:BBDMP2_linux) MODEL=zx300 ;;
     *:BBDMP3_linux) MODEL=other ;;
-    NW-A50Series:*|:BBDMP5_linux) MODEL=a50 ;;
+    NW-A50Series:BBDMP5_linux|NW-A50Series:BBDMP2_linux) MODEL=a50 ;;
     NW-A30Series:*) MODEL=a30 ;;
     *) MODEL=other ;;
 esac
+# The board's own number, which Sony's kernel reads from the circuit board at boot (its updater's too),
+# so other firmware cannot change it: an A40 can run a port of the A50's. 0 on an A50 (measured) and an
+# A30; 1 a ZX300, 2 an A40, 4 a WM1 by Sony's kernel source. Only a number that says "not an A50" counts:
+# one that is not there (-1 or no file) leaves the names above to decide.
+BOARD_ID="$("$BB" cat /sys/module/icx_pm_helper/parameters/icx_bid2 2>/dev/null)"
+case "$MODEL:$BOARD_ID" in
+    a50:|a50:0|a50:-1) ;;
+    a50:*) MODEL=other ;;
+esac
 # <<< model-block
-echo "model: $MODEL (${MODEL_NUMBER:-ro.model.number not read}, board ${BOARD:-not read})"
+echo "model: $MODEL (${MODEL_NUMBER:-ro.model.number not read}, board ${BOARD:-not read}, board number ${BOARD_ID:-not read})"
 if [ "$MODEL" = other ]; then
-    echo "ERROR: model ${MODEL_NUMBER:-unknown}, board ${BOARD:-unknown}. Cinder installs on the NW-A50 series,"
-    echo "       and on the NW-A30 series and NW-ZX300 for testing; nothing on this player was changed."
+    echo "ERROR: this is an ${MODEL_NUMBER:-unknown model} (board ${BOARD:-not read}, number ${BOARD_ID:-not read}). Cinder installs on the NW-A50 series, and on"
+    echo "       the NW-A30 series and the NW-ZX300 for testing; nothing on this player was changed."
     sync; cleanup_mounts
     echo "== install ABORTED (player model not supported yet); nothing changed. =="
     exit 0
@@ -367,9 +375,11 @@ if [ "$MODEL" = a30 ]; then
     WANT_LLUSBDAC=0
 fi
 # The ZX300 starts with the least that can run: whatever the options file says, nothing built for
-# the A50's board, nothing that goes into Sony's services or its boot script, and no radio (it has no
-# FM tuner). The volume table stays the one the player's own boot script loads, because Cinder's
-# tables are for the A50. An option comes back here once it has run on a ZX300.
+# the A50's board or kernel, nothing that goes into Sony's services or its boot script, and no radio
+# (it has no FM tuner). The volume table stays the one the player's own boot script loads, because
+# Cinder's tables are for the A50. An option comes back here once it has run on a ZX300. The rest are
+# let through though none has run there either: clock (the standard RTC node), battery detail (reads
+# the charger, never writes it), and search, audiobooks, previews and scrobbling (Cinder's own files).
 # >>> zx300-options — cinder-home/tools/test_model.sh runs these lines as they are
 if [ "$MODEL" = zx300 ]; then
     on=0
@@ -379,7 +389,8 @@ if [ "$MODEL" = zx300 ]; then
         eval "WANT_$c=0"
     done
     [ "$WANT_VOLTABLE" = region ] || echo "components: volume table '$WANT_VOLTABLE' is not for the ZX300 — keeping the player's own"
-    WANT_VOLTABLE=region
+    [ "$WANT_SIGNATURE:$WANT_CHAIN" = stock:default ] || echo "components: sound signature and chain are not for the ZX300 — left as found"
+    WANT_VOLTABLE=region; WANT_SIGNATURE=stock; WANT_CHAIN=default
 fi
 # <<< zx300-options
 
@@ -944,12 +955,12 @@ fi
 #      SHA-256 installer/src/llusbdac.rs pins), because cinder-msc loads it into the kernel. An
 #      install that did not bring the file (a package copied over by hand) keeps the one already
 #      in place when that is the pinned one: until 12-22 it deleted it, and the switch went with it.
+#      755 on lib as well as modules: under umask 077 mkdir -p leaves lib 0700, cinder-home (uid 100)
+#      then cannot see the module, and the Low latency row stays hidden. SEEN 2026-12-29 on an NW-ZX300.
 #      A module fits one kernel, and its version string does not tell the players apart: the ZX300 has
 #      a build of its own (the same source, cinder-llusbdac's ZX300 workflow), and each player takes
 #      only its own. MEASURED 2026-12-29 on a 64 GB ZX300 with Walkman One, loaded from RAM: 11 minutes
 #      of 24-bit from a Mac without a drop, about 36 ms, and a clean unload.
-#      755 on lib as well as modules: under umask 077 mkdir -p leaves lib 0700, cinder-home (uid 100)
-#      then cannot see the module, and the Low latency row stays hidden.
 # >>> llusbdac
 LLUSBDAC_SHA256="e4b8dadf582d1f5563a1c33714cd599b07914b801c61aff5e1374185eb36bb92"
 LLUSBDAC_SHA256_ZX300="2e3d2a443b333c9e2f5c6dddf461428e4cf035334ec0d4bbcd83d79b313667c4"

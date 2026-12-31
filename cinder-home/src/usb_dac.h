@@ -283,13 +283,19 @@ static void* uac_client() {
     return g_uac_client;
 }
 
-// Has a real stream been opened since we entered DAC mode? Cleared on entry/exit. Used to stop the
-// backstop poll below once the render path is genuinely up.
+// Has a real stream been opened since we entered DAC mode? Cleared on entry/exit. Once it is open,
+// only a missing listener needs the backstop poll to keep the display current.
 static bool g_uac_playing = false;
 
-// llusbdac is in and plays the computer's stream to the jack itself. Held for the whole session, not
-// only while a stream runs: it keeps its PCM open between songs, and only a PCM *open* wakes the
-// codec, so a standby written in a pause would leave the next song silent.
+// Low latency: llusbdac says a computer is streaming through it. Sony's renderer is not in that path,
+// so g_uac_playing stays false. Set by llusbdac_stats_tick, cleared when DAC mode ends.
+static bool g_ll_streaming = false;
+
+// Low latency: the module is in and DAC mode is on, streaming or not. Sony's service is not asked then:
+// it has no stream to tell of. In this fork it also counts as sound for the whole session
+// (usb_dac_audible): between two streams llusbdac keeps its PCM open, and only a PCM *open* is known to
+// wake the codec whole, so a pause at the computer puts neither the codec to standby nor the SoC in
+// stage 1. The cable feeds the player meanwhile, and pulling it ends the session.
 static bool g_uac_low_latency = false;
 
 // The host's current stream format word, as last seen by the RENDER THREAD's GetStatus poll.
@@ -319,6 +325,11 @@ static volatile sig_atomic_t g_uac_host_bits = 0;
 // USB-DAC left the bridge owning the capture with nowhere to send it and the jack silent until the
 // user toggled the mode off and on again.
 static int  g_uac_route = -1;
+// A computer's sound is going out: through Sony's renderer, the low-latency module, or the bridge to
+// Bluetooth, which is fed from the format word the poll publishes.
+static bool usb_dac_audible() {
+    return g_uac_playing || g_uac_low_latency || g_ll_streaming || (g_uac_route == 1 && g_uac_host_fmt != 0);
+}
 static bool g_uac_want_jack = false;   // route fell back to the jack; waiting for the bridge to let go
 
 // Tell the USB-DAC page what the host sends, from a stream_info_t. Every read of one ends here: the
@@ -452,12 +463,11 @@ static void uac_drain_format() {
 //
 // The listener is the right mechanism, but it only fires on a CHANGE. Two cases it cannot cover:
 // a host that was already streaming before the user toggled DAC mode (no change to report), and a
-// registration that failed. Both end in permanent silence with no way to notice, which is precisely
-// the failure this whole exercise is about — so it gets a cheap, self-limiting poll rather than
-// trust.
+// registration that failed. Keep the backstop poll in those cases; after audio is open it updates
+// the display only and never restarts the renderer.
 //
 // GetStatus (slot 3) is a pure read of the same stream_info_t Start() fills in, so this costs one
-// IPC per second and stops the moment a real format has been opened.
+// IPC per second. For jack playback, stop after a real format is open only when the listener registered.
 // The UAC gadget registers its own ALSA card while the gadget is in audio_func mode, at whatever
 // index is free (4 on this unit, but that is not guaranteed — the ldac bridge scans for it too).
 // Its capture substream tells us whether ANYONE has opened the host's PCM: "closed" means nobody,
@@ -485,10 +495,10 @@ static void uac_poll_status() {
     static int ticks = 0;
     if (cinder_get_usb_dac() == 0) { ticks = 0; g_uac_host_fmt = 0; return; }
     // When the LDAC bridge owns the capture there is no local render path to open, but the bridge
-    // still needs to know when the host starts and stops — so keep polling for it. Otherwise the old
-    // rule holds: once a real format has been opened, stop looking.
+    // still needs to know when the host starts and stops — so keep polling for it. For jack playback,
+    // stop after a real format is open only when the listener registered successfully.
     const bool bridging = cinder_get_bt_route() != 0;
-    if (!bridging && g_uac_playing) return;
+    if (!bridging && g_uac_playing && g_uac_listener_on) return;
     // THROTTLED, for the same reason as bt_poll_sound_status: GetStatus is a synchronous IPC round
     // trip on the render thread and the call site runs it every frame. With the LDAC bridge up, that
     // was TWO per-frame round trips on the thread that also paints.
@@ -550,6 +560,7 @@ static void uac_poll_status() {
         }
         return;                                     // kFormatNone — host still not streaming
     }
+    if (g_uac_playing) return;                      // fallback poll is display-only after Start()
     char m[160];
     std::snprintf(m, sizeof m, "usb-dac: GetStatus sees a live stream (format=%u freq=%u bits=%u) "
                                "without a notify — opening the render path", si[0], si[1], si[2]);
@@ -590,6 +601,7 @@ static void llusbdac_stats_tick() {
         if (!std::fgets(line, sizeof line, f)) line[0] = 0;
         std::fclose(f);
     }
+    g_ll_streaming = std::strstr(line, "state=streaming") != nullptr;
     cinder_set_usb_dac_ll_stats(line);
 }
 

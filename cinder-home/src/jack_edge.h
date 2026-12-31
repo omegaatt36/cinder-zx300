@@ -10,11 +10,12 @@
  * TWO JACKS (NW-ZX300, NW-WM1). The switch is shared and holds the LAST EVENT, not what is plugged:
  * 2 = the 3.5 mm plug went in, 4 = the 4.4 mm balanced plug went in, 3 = the 4.4 mm plug came OUT.
  * MEASURED on a 64 GB ZX300, 2026-12-28: 0 with nothing in, 2 with 3.5 mm, 4 with 4.4 mm. The 3 is
- * from musicOS's notes on the same driver, not yet seen by Cinder. So "zero means empty" misses a
- * 4.4 mm unplug for good, and a 3.5 mm plug pulled while the balanced one is in reads as empty.
+ * from musicOS's notes on the same driver: the pause it leads to was seen on that player, the number
+ * itself was not read. So "zero means empty" misses a 4.4 mm unplug for good, and a 3.5 mm plug pulled
+ * while the balanced one is in reads as empty.
  * `cinder_jack_route` settles it with the codec's own two controls, `jack status se` and
- * `jack status btl`, each of which knows its own jack. A player with one jack never reads 3 or 4 and
- * its `btl` never reads 1, so there the route is the switch, as before.
+ * `jack status btl`, each of which knows its own jack. An A50 has been read at 0 and 2 with `btl` at 0
+ * (docs/archive/AUDIT_2026-08-18_device_vs_sony.md), so there the route is the switch, as before.
  *
  * EDGE-TRIGGERED on plugged -> unplugged ONLY:
  *   - level-triggering would re-pause forever while the jack sits empty;
