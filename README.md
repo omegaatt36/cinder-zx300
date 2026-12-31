@@ -3,8 +3,9 @@
 > [!WARNING]
 > **This is an unofficial port of [Cinder](https://github.com/superwilso/Cinder) to the Sony NW-ZX300.
 > It has run on one 64 GB ZX300 with Walkman One, for an hour: do not install it unless you can
-> restore a backup.** The release and installer links below
-> are upstream's and do not support the ZX300. Please do not report ZX300 problems upstream.
+> restore a backup.** The release and installer links below are upstream's, which lists the ZX300 for
+> testing since v0.5.0-rc5; this fork adds the low-latency USB DAC on it, a USB-DAC page that reads out
+> the stream, and the Flexoki palette. Please report problems with this fork's build here, not upstream.
 >
 > Cinder is by [superwilso](https://github.com/superwilso) and its contributors, under the
 > [PolyForm Noncommercial 1.0.0](LICENSE) licence, which this fork keeps. The rest of this page is
@@ -68,7 +69,7 @@ it has run on hardware (*device-verified*). Per-feature state: [`cinder-home/STA
 |---|---|---|
 |NW-A50| Stock, Walkman One and Wampy| **Supported.** Cinder will install over the top of any combination of the three. Specific tested version are 1.02 stock and 3.02 W1. See ([Walkman One](#walkman-one)) for any quirks.
 |NW-A30 series (A35, A36, A37)| Walkman One | **Testing (pre-release).** An NW-A35 and an NW-A36 owner have installed it; on the A36, FM and Wi-Fi work ([#68](../../discussions/68)). The installer leaves out the two parts built for the A50's board (the faster kernel and the low-latency USB DAC) and adds a fix that lets the FM tuner register. Please send the install log. Stock A30 firmware uses another package key, so the installer only reaches an A30 that runs Walkman One.
-|NW-ZX300 (this fork)| Stock, Walkman One | **In progress.** Installed on one 64 GB player with Walkman One: screen, touch, buttons, both jacks, native DSD and the low-latency USB DAC work; no other ZX300 and no stock one has been tried. The install script accepts it by model number and board, and leaves out the kernel, FM, Wi-Fi and everything that goes into Sony's services or boot script. The player's own volume table stays. The low-latency module has to be the ZX300 build, copied to the drive by hand.
+|NW-ZX300 (this fork)| Walkman One | **Testing.** Runs on one 64 GB player, installed over adb: screen, touch, buttons, both jacks, native DSD, USB-DAC with and without low latency, Bluetooth and early suspend work. Suspend to RAM has not been tried. The install script leaves out the kernel, FM (it has no tuner), Wi-Fi and everything that goes into Sony's services, and keeps the player's own volume table. The low-latency module has to be the ZX300 build, copied to the drive by hand. A stock ZX300 uses another package key, so the installer only reaches one that runs Walkman One.
 |A40, WM1A/Z, DMP-Z1| Any | **Unsupported.** The installer stops before it changes anything. Run **Survey this player** instead (read-only, see [`docs/MAP_YOUR_PLAYER.md`](docs/MAP_YOUR_PLAYER.md)) and open an issue with the result. See ([Help Wanted](#help-wanted)).
 
 A [device report](../../issues/new/choose) for a row marked "should work" or "not tried" helps,
@@ -81,6 +82,8 @@ mind trying test builds, please [open an issue](../../issues/new/choose) and say
 
 - **An NW-A30 series player** (A35, A36, A37) on Walkman One. It installs and runs; more reports
   of what does and does not work are needed.
+- **An NW-ZX300** on Walkman One. It has run on one player; a first install with the installer, and
+  the 3.5 mm jack beside a 4.4 mm plug, are what most need a report.
 - **An NW-A40 series player** (A45, A46, A47). Cinder does not install on it yet: run **Survey this
   player** and attach the result.
 - **A Mac.** The macOS installer is experimental: an update, with and without a microSD card, is

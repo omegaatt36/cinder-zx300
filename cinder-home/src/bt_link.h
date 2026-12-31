@@ -5,10 +5,9 @@
 #pragma once
 
 // ── Bluetooth codec ─────────────────────────────────────────────────────────────────────────
-// The Settings codec row used to be write_bt_pref() only — it recorded the choice in
-// /contents/cinder_bt.conf for the LDAC bridge to read, and never told the radio. So picking LDAC
-// changed a file and nothing else, which is the same shape of defect as the BT switch that never
-// called SetRfOnOff.
+// The Settings codec row once only wrote a file and never told the radio. So picking LDAC changed a
+// file and nothing else, which is the same shape of defect as the BT switch that never called
+// SetRfOnOff.
 //
 // The codec toggles are three independent bools rather than one selector, so the exclusive choice
 // the UI presents has to be expressed as "enable the chosen one, disable the others". SBC is the
@@ -1331,8 +1330,24 @@ static void bt_pair_send(const std::vector<unsigned char>& addr, const char* who
     } catch (...) { clog_("bt: Pairing threw"); }
 }
 
+// Receiver mode takes the radio: whatever was still waiting for it is dropped, or it would go out
+// into receiver mode (a Pair) or after leaving it (a Connect). A phone pairing TO the player does
+// not come through here.
+static void bt_drop_queued() {
+    g_bt_pair_pending.clear();          // a Pair waiting for a page to end
+    nfc_set_connect_after_pair({});     // a tap's connect, waiting for its pairing
+    g_bt_ladder_hold_until = 0;
+    if (g_bt_user_pending) {            // a Connect waiting for the radio
+        g_bt_user_pending = false;
+        g_bt_target_addr.clear();
+        g_bt_reconnect_at = 0;          // the ladder starts over, as after any drop
+        g_bt_reconnect_wait_s = 0;
+    }
+}
+
 // Pair with `addr`: a scan row, or an NFC tap on headphones the player has never seen.
 static void bt_pair(const std::vector<unsigned char>& addr, const char* who) {
+    if (g_rx_active) { clog_("bt: receiver mode is on — not pairing"); return; }
     if (addr == g_bt_pair_pending) return;     // a repeat tap; it is already next
     g_bt_pairing_addr = addr;
     g_bt_pair_pending.clear();

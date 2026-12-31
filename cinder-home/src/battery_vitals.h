@@ -395,8 +395,9 @@ void report_storage() {
 // sound service fixes `builtin_dsd_process_mode` at 2 when it starts, because DmpFeature says this
 // model has no native DSD. (A ZX300 starts with its stored setting instead: dsd_native.h.) The
 // service's runtime setter takes the key without that check, and the single-ended jack also needs
-// `se_hp_dsd_native_enabled` (analysis/RE_walkmanone_tunings.md section 10). Measured 2026-11-12 on a stock A55: with both at 1 a DSD64 file opens Sony's DSD
-// output (`dsdenc`, DSD_U8) instead of S32_LE PCM on hw:0,4; with only the first it still
+// `se_hp_dsd_native_enabled` (analysis/RE_walkmanone_tunings.md section 10). Measured 2026-11-12 on
+// a stock A55: with both at 1 a DSD64 file opens Sony's DSD output (`dsdenc`, DSD_U8) instead of
+// S32_LE PCM on hw:0,4; with only the first it still
 // converts (the second key reads back 0 either way, so its read-back proves nothing); back at 2
 // and 0 it converts. Set once, it holds across track starts. Both go through the generic settings
 // channel,
